@@ -1,5 +1,5 @@
 // 모두가 나를 싫어한다 — 퀘스트창 SVG
-// /api/quest?t=n|h&k=메인&q=퀘스트명&d=설명&due=기한&r=보상&f=실패
+// /api/quest?t=n|h&a=1&k=메인&q=퀘스트명&d=설명&due=기한&r=보상&f=실패
 const TH = {
   n: { bg:'#070B14', box:'#0E1526', line:'#2B3A5C', acc:'#D9B36C', bdL:'#3C5A8F', bdT:'#AFC6EE',
        sub:'#A9B4C8', title:'#F2EEE4', desc:'#C9D1E0', lab:'#8D9AB3', val:'#E6E9F0', fail:'#E9A3A8', btnT:'#0E1526' },
@@ -49,6 +49,7 @@ function wrap(text, size, width) {
 module.exports = (req, res) => {
   const q0 = req.query || {};
   const hard = String(q0.t || 'n').toLowerCase().startsWith('h');
+  const acceptOnly = !hard && String(q0.a || '') === '1'; // 첫 퀘스트 등: 일반 색, 수락 버튼만
   const c = hard ? TH.h : TH.n;
   const kind = clean(q0.k, 8) || (hard ? '강제 퀘스트' : '메인 퀘스트');
   const title = clean(q0.q, 40) || '새로운 퀘스트';
@@ -107,6 +108,9 @@ module.exports = (req, res) => {
   if (hard) {
     parts.push(`<text x="${X}" y="${y + 13}" font-family="${SANS}" font-size="13" font-weight="500" fill="${c.acc}">※ 이 퀘스트는 거절할 수 없습니다.</text>`);
     y += 24;
+    parts.push(`<rect x="${X}" y="${y}" width="${IW}" height="${BH}" fill="${c.acc}"/>`);
+    parts.push(`<text x="${X + IW/2}" y="${y + 29}" text-anchor="middle" font-family="${SANS}" font-size="16" font-weight="700" letter-spacing="4" fill="${c.btnT}">수락</text>`);
+  } else if (acceptOnly) {
     parts.push(`<rect x="${X}" y="${y}" width="${IW}" height="${BH}" fill="${c.acc}"/>`);
     parts.push(`<text x="${X + IW/2}" y="${y + 29}" text-anchor="middle" font-family="${SANS}" font-size="16" font-weight="700" letter-spacing="4" fill="${c.btnT}">수락</text>`);
   } else {
