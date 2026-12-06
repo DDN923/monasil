@@ -436,7 +436,7 @@ const CH=[
 {id:'kaian',n:'카이안',fn:'카이안 드 록슬리',age:21,role:'공작가 후계자',g:'공작가',aff:'💀혐오',look:'짙은 보라색 머리, 검은 눈',per:'오만함, 매우 강한 자존심',q:'벌레가 감히 고개를 드는군.',hook:'모든 것을 당연하게 누리며 자란 후계자. 아버지의 인정에 목말라 있습니다.'},
 {id:'theodore',n:'테오도르',fn:'테오도르 드 록슬리',age:20,role:'공작가 둘째',g:'공작가',aff:'😊호감',look:'짙은 남색 머리, 분홍색 눈',per:'해맑음, 빠른 눈치',q:'형은 원래 저래요. 제가 대신 사과할게요.',hook:'저택에서 유일하게 처음부터 당신을 반기는 ‘천사’입니다.'},
 {id:'aster',n:'아스터',fn:'아스터 셀윈',age:30,role:'성광교 이단심문관',g:'성광교',aff:'💀혐오',look:'백발, 보라색 눈, 백색 사제복',per:'존댓말, 차분함, 경전 인용, 집요함',q:'신께서는 모든 것을 보고 계십니다. 당신의 죄까지도.',hook:'붉은 겨울을 다시 조사하러 왔고, 당신을 이단으로 의심합니다.'}];
-const HAS=new Set(['logan','ethan','ian','noah','ren','hugh','cassius','eleanor','kaian','theodore']);
+const HAS=new Set(['logan','lennox','ethan','ian','noah','ren','hugh','cassius','eleanor','kaian','theodore','aster']);
 const ph=c=>HAS.has(c.id)?`<img src="img/${c.id}.webp" alt="${c.n} 초상" loading="lazy">`:`<div class="empty"><svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2"><circle cx="32" cy="24" r="11"/><path d="M12 58c2-12 10-18 20-18s18 6 20 18"/></svg>초상 준비 중</div>`;
 const GROUPS=['전체','공작가','저택','기사단','황실','성광교'];
 $('#chips').innerHTML=GROUPS.map((g,i)=>`<button type="button" class="${i?'':'on'}" data-g="${g}">${g}</button>`).join('');
