@@ -2,29 +2,25 @@
 // /api/quest?t=n|h&a=1&k=메인&q=퀘스트명&d=설명&due=기한&r=보상&f=실패&fx=0(반짝임·테두리 효과 끔)
 const TH = {
   n: { bg:'#0d0c12', top:'#422034', box:'#1b1420', line:'#5c4436', acc:'#E1BF85', orn:'#D3A76A', bdL:'#987046', bdT:'#FFEDCD',
-       sub:'#CFB695', title:'#FFF2E2', desc:'#E4D9D6', lab:'#A8998C', val:'#F7EDE4', fail:'#FC9AA2', btnT:'#1b1420', glow:'#FFE5AD', spark:'#FFF6DC' },
+       sub:'#CFB695', title:'#FFF2E2', desc:'#E4D9D6', lab:'#A8998C', val:'#F7EDE4', fail:'#FC9AA2', btnT:'#1b1420', glow:'#FFD580', spark:'#FFF3D6' },
   h: { bg:'#0d0c12', top:'#4f1a26', box:'#21121a', line:'#6b2a35', acc:'#FF777D', orn:'#D98A84', bdL:'#8a3442', bdT:'#FFC9CC',
-       sub:'#D2B3B8', title:'#FFF2EE', desc:'#E8D6D8', lab:'#B0979C', val:'#F7EDE4', fail:'#FFA3AA', btnT:'#21121a', glow:'#FF9AA0', spark:'#FFE0E2' },
+       sub:'#D2B3B8', title:'#FFF2EE', desc:'#E8D6D8', lab:'#B0979C', val:'#F7EDE4', fail:'#FFA3AA', btnT:'#21121a', glow:'#FF4A5A', spark:'#FFC2C6' },
 };
 const W = 420, M = 10, P = 28, IW = W - 2*M - 2*P;
 const SANS = "'Noto Sans KR','Apple SD Gothic Neo','Malgun Gothic',sans-serif";
 const SERIF = "'Noto Serif KR','Nanum Myeongjo',serif";
 
-// 수락 버튼: 빛줄기가 지나가는 반짝임 + 테두리 은은한 발광 (fx=0이면 정지 버튼)
+// 수락 버튼: 둘레로 번지는 빛 (버튼 안 빛줄기 없음) (fx=0이면 정지 버튼)
 const acceptBtn = (c, x, y, w, h, fx) => {
   const out = [];
   if (fx) {
-    // 금빛 테두리: 번지는 후광 + 선명한 테두리 깜빡임 + 테두리를 따라 도는 빛
-    const ox = x - 4, oy = y - 4, ow = w + 8, oh = h + 8, per = 2 * (ow + oh), dash = 70;
-    out.push(`<rect x="${ox}" y="${oy}" width="${ow}" height="${oh}" fill="none" stroke="${c.glow}" stroke-width="3" filter="url(#gl)" opacity="0"><animate attributeName="opacity" values="0;.9;0" dur="2.4s" repeatCount="indefinite"/></rect>`);
-    out.push(`<rect x="${ox}" y="${oy}" width="${ow}" height="${oh}" fill="none" stroke="${c.glow}" stroke-width="1.2" opacity=".35"><animate attributeName="opacity" values=".35;1;.35" dur="2.4s" repeatCount="indefinite"/></rect>`);
-    out.push(`<rect x="${ox}" y="${oy}" width="${ow}" height="${oh}" fill="none" stroke="${c.spark}" stroke-width="2" stroke-linecap="round" stroke-dasharray="${dash} ${per - dash}" filter="url(#gs)"><animate attributeName="stroke-dashoffset" from="0" to="${-per}" dur="2.4s" repeatCount="indefinite"/></rect>`);
+    // 번지는 빛: 버튼 둘레의 넓은 후광이 숨 쉬듯 커졌다 작아지고, 빛 테두리가 바깥으로 퍼지며 사라짐 (일반 금색, 강제 붉은색)
+    const D = '2.4s', cx = x + w / 2, cy = y + h / 2;
+    out.push(`<rect x="${x - 3}" y="${y - 3}" width="${w + 6}" height="${h + 6}" rx="3" fill="${c.glow}" filter="url(#gw)" opacity=".25"><animate attributeName="opacity" values=".25;.85;.25" dur="${D}" repeatCount="indefinite"/></rect>`);
+    out.push(`<g transform="translate(${cx} ${cy})"><rect x="${-w / 2 - 3}" y="${-h / 2 - 3}" width="${w + 6}" height="${h + 6}" fill="none" stroke="${c.glow}" stroke-width="3" filter="url(#gl)" opacity="0"><animate attributeName="opacity" values="0;.95;0" keyTimes="0;.25;1" dur="${D}" repeatCount="indefinite"/><animateTransform attributeName="transform" type="scale" values="1 1;${((w + 14) / w).toFixed(3)} ${((h + 10) / h).toFixed(3)}" dur="${D}" repeatCount="indefinite"/></rect></g>`);
+    out.push(`<rect x="${x - 3}" y="${y - 3}" width="${w + 6}" height="${h + 6}" fill="none" stroke="${c.spark}" stroke-width="1.4" opacity=".5"><animate attributeName="opacity" values=".5;1;.5" dur="${D}" repeatCount="indefinite"/></rect>`);
   }
   out.push(`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${c.acc}"/>`);
-  if (fx) {
-    const bw = 46, from = x - bw - h, to = x + w + h;
-    out.push(`<g clip-path="url(#bc)"><g transform="translate(${from} 0)"><animateTransform attributeName="transform" type="translate" values="${from} 0;${to} 0;${to} 0" keyTimes="0;.5;1" dur="2.4s" repeatCount="indefinite"/><path d="M${h * .35} ${y}h${bw}l${-h * .35 * 2} ${h}h${-bw}z" fill="url(#sh)"/></g></g>`);
-  }
   out.push(`<text x="${x + w/2}" y="${y + 29}" text-anchor="middle" font-family="${SANS}" font-size="16" font-weight="700" letter-spacing="4" fill="${c.btnT}">수락</text>`);
   return { svg: out.join(''), clip: `<clipPath id="bc"><rect x="${x}" y="${y}" width="${w}" height="${h}"/></clipPath>` };
 };
@@ -149,6 +145,7 @@ module.exports = (req, res) => {
 <g id="cn" fill="none" stroke="${c.orn}" stroke-width="2" opacity=".85"><path d="M0 134V0H134M9 110V58Q9 9 58 9H110M0 78Q5 36 32 32Q36 5 78 0M13 57C19 22 64 29 47 46C37 54 31 37 43 39M57 13C22 19 29 64 46 47"/><path fill="${c.orn}" d="M8 8Q25 11 26 26Q11 25 8 8M10 38Q11 26 22 30ZM38 10Q26 11 30 22Z"/></g>
 <linearGradient id="ln" x1="0" x2="1"><stop offset="0" stop-color="${c.bdL}"/><stop offset="1" stop-color="${c.bdL}" stop-opacity="0"/></linearGradient>
 <linearGradient id="sh" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".6"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+<filter id="gw" x="-30%" y="-150%" width="160%" height="400%"><feGaussianBlur stdDeviation="5"/></filter>
 <filter id="gl" x="-10%" y="-60%" width="120%" height="220%"><feGaussianBlur stdDeviation="3"/></filter>
 <filter id="gs" x="-10%" y="-60%" width="120%" height="220%"><feGaussianBlur stdDeviation="1.6" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>${btnClip}</defs>
 <rect width="${W}" height="${H}" rx="14" fill="url(#bgr)"/>
