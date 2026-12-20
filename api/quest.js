@@ -1,12 +1,12 @@
 // 모두가 나를 싫어한다 — 퀘스트창 SVG
 // /api/quest?t=n|h&a=1&k=메인&q=퀘스트명&d=설명&due=기한&r=보상&f=실패&fx=0(반짝임·테두리 효과 끔)
 const TH = {
-  n: { bg:'#070B14', box:'#0E1526', line:'#2B3A5C', acc:'#D9B36C', bdL:'#3C5A8F', bdT:'#AFC6EE',
-       sub:'#A9B4C8', title:'#F2EEE4', desc:'#C9D1E0', lab:'#8D9AB3', val:'#E6E9F0', fail:'#E9A3A8', btnT:'#0E1526', glow:'#FFD978', spark:'#FFF1C4' },
-  h: { bg:'#070B14', box:'#140E16', line:'#4A2530', acc:'#E0606B', bdL:'#6B2A35', bdT:'#F0B3B8',
-       sub:'#BBA9B0', title:'#F4ECEC', desc:'#D6C9CC', lab:'#A3929A', val:'#EEE6E8', fail:'#F0A3AA', btnT:'#140E16', glow:'#FF8A93', spark:'#FFD3D6' },
+  n: { bg:'#0d0c12', top:'#422034', box:'#1b1420', line:'#5c4436', acc:'#E1BF85', orn:'#D3A76A', bdL:'#987046', bdT:'#FFEDCD',
+       sub:'#CFB695', title:'#FFF2E2', desc:'#E4D9D6', lab:'#A8998C', val:'#F7EDE4', fail:'#FC9AA2', btnT:'#1b1420', glow:'#FFE5AD', spark:'#FFF6DC' },
+  h: { bg:'#0d0c12', top:'#4f1a26', box:'#21121a', line:'#6b2a35', acc:'#FF777D', orn:'#D98A84', bdL:'#8a3442', bdT:'#FFC9CC',
+       sub:'#D2B3B8', title:'#FFF2EE', desc:'#E8D6D8', lab:'#B0979C', val:'#F7EDE4', fail:'#FFA3AA', btnT:'#21121a', glow:'#FF9AA0', spark:'#FFE0E2' },
 };
-const W = 420, M = 10, P = 22, IW = W - 2*M - 2*P;
+const W = 420, M = 10, P = 28, IW = W - 2*M - 2*P;
 const SANS = "'Noto Sans KR','Apple SD Gothic Neo','Malgun Gothic',sans-serif";
 const SERIF = "'Noto Serif KR','Nanum Myeongjo',serif";
 
@@ -141,15 +141,20 @@ module.exports = (req, res) => {
   y += BH + P;
   const H = Math.ceil(y + M);
   const bh = H - 2*M, bw2 = W - 2*M;
-  const corner = (x, yy, dx, dy) => `<path d="M${x + dx*16} ${yy}H${x}V${yy + dy*16}" fill="none" stroke="${c.acc}" stroke-width="2"/>`;
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">
-<defs><linearGradient id="ln" x1="0" x2="1"><stop offset="0" stop-color="${c.bdL}"/><stop offset="1" stop-color="${c.bdL}" stop-opacity="0"/></linearGradient>
+  // 호감도 현황과 같은 금장 테두리: 금빛 겉선 + 둥근 안선 + 모서리 덩굴 장식(0.5배)
+  const orn = (tx, ty, sx, sy) => `<use xlink:href="#cn" transform="translate(${tx} ${ty}) scale(${sx * .5} ${sy * .5})"/>`;
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">
+<defs><radialGradient id="bgr" cy="0%" r="95%"><stop stop-color="${c.top}"/><stop offset=".37" stop-color="${c.box}"/><stop offset="1" stop-color="${c.bg}"/></radialGradient>
+<linearGradient id="gd"><stop stop-color="#916438"/><stop offset=".5" stop-color="#ffe5ad"/><stop offset="1" stop-color="#94663c"/></linearGradient>
+<g id="cn" fill="none" stroke="${c.orn}" stroke-width="2" opacity=".85"><path d="M0 134V0H134M9 110V58Q9 9 58 9H110M0 78Q5 36 32 32Q36 5 78 0M13 57C19 22 64 29 47 46C37 54 31 37 43 39M57 13C22 19 29 64 46 47"/><path fill="${c.orn}" d="M8 8Q25 11 26 26Q11 25 8 8M10 38Q11 26 22 30ZM38 10Q26 11 30 22Z"/></g>
+<linearGradient id="ln" x1="0" x2="1"><stop offset="0" stop-color="${c.bdL}"/><stop offset="1" stop-color="${c.bdL}" stop-opacity="0"/></linearGradient>
 <linearGradient id="sh" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".6"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
 <filter id="gl" x="-10%" y="-60%" width="120%" height="220%"><feGaussianBlur stdDeviation="3"/></filter>
 <filter id="gs" x="-10%" y="-60%" width="120%" height="220%"><feGaussianBlur stdDeviation="1.6" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>${btnClip}</defs>
-<rect width="${W}" height="${H}" rx="6" fill="${c.bg}"/>
-<rect x="${M + .5}" y="${M + .5}" width="${bw2 - 1}" height="${bh - 1}" fill="${c.box}" stroke="${c.line}"/>
-${corner(M, M, 1, 1)}${corner(W - M, M, -1, 1)}${corner(M, H - M, 1, -1)}${corner(W - M, H - M, -1, -1)}
+<rect width="${W}" height="${H}" rx="14" fill="url(#bgr)"/>
+<rect x="${M - 2}" y="${M - 2}" width="${W - 2*M + 4}" height="${H - 2*M + 4}" fill="none" stroke="${hard ? c.acc : 'url(#gd)'}" stroke-width="1.1" stroke-opacity=".8"/>
+<rect x="${M + 3}" y="${M + 3}" width="${W - 2*M - 6}" height="${H - 2*M - 6}" rx="26" fill="none" stroke="${c.bdL}" opacity=".45"/>
+${orn(M - 2, M - 2, 1, 1)}${orn(W - M + 2, M - 2, -1, 1)}${orn(M - 2, H - M + 2, 1, -1)}${orn(W - M + 2, H - M + 2, -1, -1)}
 ${parts.join('\n')}
 </svg>`;
   res.setHeader('Content-Type', 'image/svg+xml; charset=utf-8');
