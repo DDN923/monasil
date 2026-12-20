@@ -156,20 +156,20 @@ button{cursor:pointer}
 .meta dl{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:8px 16px;margin:0}
 .meta dt{color:var(--mute);font-size:15px}
 .meta dd{margin:0}
-.qcard{background:#0e1526;border:1px solid #2b3a5c;padding:20px 22px;position:relative;font-size:15px}
-.qcard::before,.qcard::after{content:"";position:absolute;width:14px;height:14px;border:2px solid #d9b36c}
+.qcard{background:radial-gradient(120% 80% at 50% 0%,#2a1826,#0d0c12 70%);border:1px solid #6b4f3a;outline:1px solid #2c1f24;outline-offset:-6px;padding:22px 24px;position:relative;font-size:15px}
+.qcard::before,.qcard::after{content:"";position:absolute;width:16px;height:16px;border:2px solid #E1BF85}
 .qcard::before{top:-1px;left:-1px;border-right:0;border-bottom:0}.qcard::after{bottom:-1px;right:-1px;border-left:0;border-top:0}
-.qcard .tag{display:flex;justify-content:space-between;color:#d9b36c;font-size:12px;letter-spacing:.2em}
-.qcard .tag span{letter-spacing:0;color:#afc6ee;border:1px solid #3c5a8f;padding:1px 8px}
-.qcard h4{font-size:20px;margin:12px 0;color:#f2eee4;font-family:"Nanum Myeongjo",serif}
-.qcard dl{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:6px 14px;margin:0 0 14px;color:#e6e9f0}
-.qcard dt{color:#8d9ab3}
-.qcard .f{color:#e9a3a8}
-.qcard .ok{display:block;text-align:center;background:#d9b36c;color:#0e1526;font-weight:700;padding:10px;letter-spacing:.3em}
-.qcard.hard{background:#140e16;border-color:#4a2530}
-.qcard.hard::before,.qcard.hard::after{border-color:#e0606b}
-.qcard.hard .tag{color:#e0606b}.qcard.hard .tag span{color:#f0b3b8;border-color:#6b2a35}
-.qcard.hard .ok{background:#e0606b;color:#140e16}
+.qcard .tag{display:flex;justify-content:space-between;color:#E1BF85;font-size:12px;letter-spacing:.2em}
+.qcard .tag span{letter-spacing:0;color:#f0d9b0;border:1px solid #6b4f3a;background:#422034;padding:1px 8px}
+.qcard h4{font-size:20px;margin:12px 0;color:#f6ecdc;font-family:"Nanum Myeongjo",serif}
+.qcard dl{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:6px 14px;margin:0 0 14px;color:#ece3d6;background:#1b1420;padding:12px 14px}
+.qcard dt{color:#b39a86}
+.qcard .f{color:#f0a0a6}
+.qcard .ok{display:block;text-align:center;background:linear-gradient(180deg,#f0d49a,#D3A76A);color:#1b1420;font-weight:700;padding:10px;letter-spacing:.3em}
+.qcard.hard{background:radial-gradient(120% 80% at 50% 0%,#3a1520,#0d0c12 70%);border-color:#7a3040}
+.qcard.hard::before,.qcard.hard::after{border-color:#FF777D}
+.qcard.hard .tag{color:#FF777D}.qcard.hard .tag span{color:#ffd0d2;border-color:#7a3040;background:#4f1a26}
+.qcard.hard .ok{background:linear-gradient(180deg,#ff9a9f,#FF777D);color:#1b1420}
 @media(max-width:820px){.route{grid-template-columns:minmax(0,1fr)}}
 </style>
 <section class="band" id="routes"><div class="wrap">
@@ -262,7 +262,11 @@ dialog::backdrop{background:rgba(0,0,0,.75)}
 .seg{display:flex;gap:6px}
 .seg button{flex:1;min-height:44px;background:transparent;border:1px solid var(--line);color:var(--mute);font-size:15px}
 .seg button.on{background:var(--gold);color:#140e08;border-color:var(--gold)}
-@media(max-width:900px){.sysgrid{grid-template-columns:minmax(0,1fr)}}
+.evgrid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:24px;align-items:start}
+.evgrid figure{margin:0}.evgrid img{display:block;width:100%;height:auto}
+.evgrid figcaption{font-size:13px;color:var(--mute);margin-top:8px}
+.evseg{flex-wrap:wrap;margin-bottom:14px}.evseg button{flex:1 1 30%;font-size:14px}
+@media(max-width:900px){.sysgrid,.evgrid{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:520px){.stages{grid-template-columns:repeat(5,minmax(0,1fr))}.stages button{font-size:12px}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.traits{grid-template-columns:minmax(0,1fr)}.dres{grid-template-columns:repeat(2,minmax(0,1fr))}.flow li{grid-template-columns:1.5em 5em minmax(0,1fr)}}
 </style>
 <section class="band" id="system"><div class="wrap">
@@ -297,6 +301,14 @@ dialog::backdrop{background:rgba(0,0,0,.75)}
 <div class="seg" id="qseg"><button class="on" data-k="n">평소</button><button data-k="h">강제</button></div>
 <div id="qcard"></div>
 <p class="lead" style="margin:0;font-size:13px">예시 화면입니다.</p>
+</div>
+</div>
+<div class="box frame ui" style="margin-top:24px">
+<h3>호감도 현황과 이벤트</h3>
+<p class="lead">/호감도를 입력하면 지금까지 만난 인물의 호감도가 한 장의 현황표로 정리됩니다. 관계가 크게 움직인 턴에는 본문 아래에 이벤트 배너가 한 장 뜹니다.</p>
+<div class="evgrid">
+<figure class="affc"><img src="https://monasil.vercel.app/api/affinity?c=로건.영원의_짝.100,에단.사랑.42.%2B5,이안.애정.67,노아.신뢰.30.%2B3,렌.무관심.55,레녹스.경계.12.-4" alt="호감도 현황표 예시" loading="lazy" width="760"><figcaption>/호감도 현황표 예시 · 최대 12명, 단계 순으로 정렬됩니다.</figcaption></figure>
+<div><div class="seg evseg" id="evseg"></div><figure class="evc"><img id="evimg" alt="이벤트 배너 예시" loading="lazy"><figcaption id="evcap"></figcaption></figure></div>
 </div>
 </div>
 <div class="box frame ui" style="margin-top:24px">
@@ -450,7 +462,7 @@ $('#grid').addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(
 dlg.addEventListener('click',e=>{if(e.target===dlg||e.target.closest('.close'))dlg.close()});
 
 /* 호감도 */
-const ST=[['💀','혐오','차갑고 적대적입니다. 존재 자체를 싫어하고, 노골적으로 무시하거나 모욕합니다.'],['⚠️','경계','딱딱하고 사무적입니다. 항상 의심하고 일정한 거리를 둡니다.'],['😐','무관심','형식적이고 무감정합니다. 필요한 말만 하고 먼저 다가오지 않습니다.'],['🙂','보통','예의 바르게, 편견 없이 평범하게 대합니다.'],['👍','인정','실력과 행동을 인정하고 의견을 묻기도 합니다. 개인적인 호감은 아직 없습니다.'],['🤝','신뢰','믿고 의지하며 솔직한 대화가 늘어납니다. 함께 있으면 편안해합니다.'],['😊','호감','다정해지고 먼저 찾아옵니다. 사소한 스킨십을 어색해하지 않습니다.'],['💗','애정','특별한 존재로 여깁니다. 보호욕과 질투, 걱정을 드러냅니다.'],['❤️','사랑','연인처럼 대하며 미래를 함께하고 싶어 합니다.'],['👑','복종','당신을 최우선으로 여기고, 자신의 신념보다 당신의 뜻을 따릅니다.']];
+const ST=[['💀','혐오','차갑고 적대적입니다. 존재 자체를 싫어하고, 노골적으로 무시하거나 모욕합니다.'],['⚠️','경계','딱딱하고 사무적입니다. 항상 의심하고 일정한 거리를 둡니다.'],['😐','무관심','형식적이고 무감정합니다. 필요한 말만 하고 먼저 다가오지 않습니다.'],['🙂','보통','예의 바르게, 편견 없이 평범하게 대합니다.'],['👍','인정','실력과 행동을 인정하고 의견을 묻기도 합니다. 개인적인 호감은 아직 없습니다.'],['🤝','신뢰','믿고 의지하며 솔직한 대화가 늘어납니다. 함께 있으면 편안해합니다.'],['😊','호감','다정해지고 먼저 찾아옵니다. 사소한 스킨십을 어색해하지 않습니다.'],['💗','애정','특별한 존재로 여깁니다. 보호욕과 질투, 걱정을 드러냅니다.'],['❤️','사랑','연인처럼 대하며 미래를 함께하고 싶어 합니다.'],['👑','영원의 짝','당신을 평생의 유일한 짝으로 여깁니다. 자신의 신념보다 당신을 앞세우고, 어떤 상황에서도 당신의 편에 서서 곁을 지킵니다.']];
 $('#stages').innerHTML=ST.map((s,i)=>`<button type="button" data-s="${i}"><span>${s[0]}</span>${s[1]}</button>`).join('');
 const showS=i=>{document.querySelectorAll('#stages button').forEach((b,j)=>b.classList.toggle('on',j===i));$('#stdesc').innerHTML=`<b>${i+1}단계 · ${ST[i][1]}</b><br>${ST[i][2]}`};
 $('#stages').addEventListener('click',e=>{const b=e.target.closest('[data-s]');if(b)showS(+b.dataset.s)});
@@ -467,12 +479,18 @@ $('#traits').innerHTML=TR.map(([a,b])=>`<li><b>${a}</b> · ${b}</li>`).join('');
 
 /* 퀘스트창 예시 */
 const QX={n:['테오도르의 생일 선물을 마련하라','1359.04.15 (D-5)','200G · 노아 속마음 1회 열람','노아 호감도 -15'],h:['무도회에서 카이안의 첫 춤 상대가 되어라','1359.05.01 (D-1)','300G · 드레스 1벌','카이안 호감도 -20 · 공작가 평판 하락']};
-const showQ=k=>{document.querySelectorAll('#qseg button').forEach(b=>b.classList.toggle('on',b.dataset.k===k));$('#qcard').innerHTML=qcard(QX[k],k==='h').replace('<span class="ok">수락</span>',k==='h'?'<span class="ok">수락</span>':'<span style="display:grid;grid-template-columns:1fr 1fr;gap:10px"><span class="ok">수락</span><span class="ok" style="background:transparent;border:1px solid #3c5a8f;color:#afc6ee">거절</span></span>')};
+const showQ=k=>{document.querySelectorAll('#qseg button').forEach(b=>b.classList.toggle('on',b.dataset.k===k));$('#qcard').innerHTML=qcard(QX[k],k==='h').replace('<span class="ok">수락</span>',k==='h'?'<span class="ok">수락</span>':'<span style="display:grid;grid-template-columns:1fr 1fr;gap:10px"><span class="ok">수락</span><span class="ok" style="background:transparent;border:1px solid #6b4f3a;color:#E1BF85">거절</span></span>')};
 $('#qseg').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(b)showQ(b.dataset.k)});showQ('n');
+
+/* 이벤트 배너 */
+const EV=[['영원의 짝','k=bond&n=로건&a=사랑&b=영원의 짝&m=이제 와서 놓아줄 생각은 없다','호감도가 최고 단계인 영원의 짝에 도달했을 때'],['사랑','k=love&n=에단&a=애정&b=사랑&m=네가 웃으면 하루가 버틸 만해','호감도가 사랑 단계에 도달했을 때'],['단계 상승','k=up&n=노아&a=보통&b=인정&m=생각보다 쓸 만하군요','호감도가 한 단계 올랐을 때'],['단계 하락','k=down&n=레녹스&a=무관심&b=경계&m=다시는 내 앞에 나타나지 마','호감도가 한 단계 떨어졌을 때'],['히든 루트','k=route&b=???&m=숨겨진 이야기가 열렸습니다','인물의 숨겨진 서사나 개인 루트가 열렸을 때'],['특성 획득','k=trait&b=행운아&m=행운 획득 2배 · 랜덤 이벤트 +10%','퀘스트 보상으로 특성을 얻었을 때']];
+$('#evseg').innerHTML=EV.map((e,i)=>`<button type="button" data-e="${i}">${e[0]}</button>`).join('');
+const showE=i=>{document.querySelectorAll('#evseg button').forEach((b,j)=>b.classList.toggle('on',j===i));$('#evimg').src='https://monasil.vercel.app/api/event?'+EV[i][1].split('&').map(x=>{const [k,v]=x.split('=');return k+'='+encodeURIComponent(v)}).join('&');$('#evcap').textContent=EV[i][2]+' 뜹니다. 한 턴에 한 장만 나옵니다.'};
+$('#evseg').addEventListener('click',e=>{const b=e.target.closest('[data-e]');if(b)showE(+b.dataset.e)});showE(0);
 
 /* 명령어 */
 const CMD1=[['!하드','호감도 하락이 2배로 커지고 상승이 어려운 피폐·집착 강화 모드입니다.'],['!오메가버스-형질','오메가버스 세계관을 적용합니다. (예: !오메가버스-우성알파)'],['!집중-캐릭터명','지정한 인물 1명을 중심으로 이야기를 진행합니다. (예: !집중-카이안)'],['!삼각-이름,이름','두 인물의 견제와 질투가 얽히는 삼각관계로 진행합니다.'],['!전체','적용 중인 집중·삼각 모드를 해제합니다.']];
-const CMD2=[['/요약','지금까지의 스토리·인물 관계·현재 퀘스트·소지금·소지품을 핵심만 요약합니다.'],['/이벤트','가벼운 일상 이벤트를 엽니다. (예: /이벤트 에단)'],['/사건','메인 스토리와 이어지는 중대한 사건을 엽니다.'],['/상점','지금 상황에 맞는 아이템 목록을 엽니다. 구매·사용은 채팅으로 입력합니다.']];
+const CMD2=[['/호감도','지금까지 만난 인물의 호감도 현황표를 엽니다. (예: /호감도 로건,에단 처럼 인물을 지정할 수도 있습니다)'],['/요약','지금까지의 스토리·인물 관계·현재 퀘스트·소지금·소지품을 핵심만 요약합니다.'],['/이벤트','가벼운 일상 이벤트를 엽니다. (예: /이벤트 에단)'],['/사건','메인 스토리와 이어지는 중대한 사건을 엽니다.'],['/상점','지금 상황에 맞는 아이템 목록을 엽니다. 구매·사용은 채팅으로 입력합니다.']];
 const tb=a=>'<thead><tr><th>명령어</th><th>설명</th></tr></thead><tbody>'+a.map(([k,v])=>`<tr><td>${k}</td><td>${v}</td></tr>`).join('')+'</tbody>';
 $('#cmd1').innerHTML=tb(CMD1);$('#cmd2').innerHTML=tb(CMD2);
 
