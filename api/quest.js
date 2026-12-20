@@ -2,23 +2,24 @@
 // /api/quest?t=n|h&a=1&k=메인&q=퀘스트명&d=설명&due=기한&r=보상&f=실패&fx=0(반짝임·테두리 효과 끔)
 const TH = {
   n: { bg:'#0d0c12', top:'#422034', box:'#1b1420', line:'#5c4436', acc:'#E1BF85', orn:'#D3A76A', bdL:'#987046', bdT:'#FFEDCD',
-       sub:'#CFB695', title:'#FFF2E2', desc:'#E4D9D6', lab:'#A8998C', val:'#F7EDE4', fail:'#FC9AA2', btnT:'#1b1420', glow:'#FFE5AD', spark:'#FFF6DC' },
+       sub:'#CFB695', title:'#FFF2E2', desc:'#E4D9D6', lab:'#A8998C', val:'#F7EDE4', fail:'#FC9AA2', btnT:'#1b1420', glow:'#FFD580', spark:'#FFF3D6' },
   h: { bg:'#0d0c12', top:'#4f1a26', box:'#21121a', line:'#6b2a35', acc:'#FF777D', orn:'#D98A84', bdL:'#8a3442', bdT:'#FFC9CC',
-       sub:'#D2B3B8', title:'#FFF2EE', desc:'#E8D6D8', lab:'#B0979C', val:'#F7EDE4', fail:'#FFA3AA', btnT:'#21121a', glow:'#FF9AA0', spark:'#FFE0E2' },
+       sub:'#D2B3B8', title:'#FFF2EE', desc:'#E8D6D8', lab:'#B0979C', val:'#F7EDE4', fail:'#FFA3AA', btnT:'#21121a', glow:'#FF4A5A', spark:'#FFC2C6' },
 };
 const W = 420, M = 10, P = 28, IW = W - 2*M - 2*P;
 const SANS = "'Noto Sans KR','Apple SD Gothic Neo','Malgun Gothic',sans-serif";
 const SERIF = "'Noto Serif KR','Nanum Myeongjo',serif";
 
-// 수락 버튼: 빛줄기가 지나가는 반짝임 + 테두리 은은한 발광 (fx=0이면 정지 버튼)
+// 수락 버튼: 버튼 안 빛줄기 + 테두리 반짝임(별빛) (fx=0이면 정지 버튼)
 const acceptBtn = (c, x, y, w, h, fx) => {
   const out = [];
   if (fx) {
-    // 금빛 테두리: 번지는 후광 + 선명한 테두리 깜빡임 + 테두리를 따라 도는 빛
-    const ox = x - 4, oy = y - 4, ow = w + 8, oh = h + 8, per = 2 * (ow + oh), dash = 70;
-    out.push(`<rect x="${ox}" y="${oy}" width="${ow}" height="${oh}" fill="none" stroke="${c.glow}" stroke-width="3" filter="url(#gl)" opacity="0"><animate attributeName="opacity" values="0;.9;0" dur="2.4s" repeatCount="indefinite"/></rect>`);
-    out.push(`<rect x="${ox}" y="${oy}" width="${ow}" height="${oh}" fill="none" stroke="${c.glow}" stroke-width="1.2" opacity=".35"><animate attributeName="opacity" values=".35;1;.35" dur="2.4s" repeatCount="indefinite"/></rect>`);
-    out.push(`<rect x="${ox}" y="${oy}" width="${ow}" height="${oh}" fill="none" stroke="${c.spark}" stroke-width="2" stroke-linecap="round" stroke-dasharray="${dash} ${per - dash}" filter="url(#gs)"><animate attributeName="stroke-dashoffset" from="0" to="${-per}" dur="2.4s" repeatCount="indefinite"/></rect>`);
+    // 테두리 반짝임: 네모칸 전체가 두 번씩 반짝이는 후광 + 모서리·변에 번갈아 뜨는 별빛 (일반 금색, 강제 붉은색)
+    const ox = x - 4, oy = y - 4, ow = w + 8, oh = h + 8, D = '2.4s', KT = '0;.15;.3;.45;.6;1';
+    out.push(`<rect x="${ox}" y="${oy}" width="${ow}" height="${oh}" fill="none" stroke="${c.glow}" stroke-width="4" filter="url(#gl)" opacity="0"><animate attributeName="opacity" values="0;1;.25;1;0;0" keyTimes="${KT}" dur="${D}" repeatCount="indefinite"/></rect>`);
+    out.push(`<rect x="${ox}" y="${oy}" width="${ow}" height="${oh}" fill="none" stroke="${c.glow}" stroke-width="1.4" opacity=".45"><animate attributeName="opacity" values=".45;1;.6;1;.45;.45" keyTimes="${KT}" dur="${D}" repeatCount="indefinite"/></rect>`);
+    const star = (sx, sy, r, begin) => `<g transform="translate(${sx} ${sy})"><path d="M0 ${-r}Q${r * .14} ${-r * .14} ${r} 0Q${r * .14} ${r * .14} 0 ${r}Q${-r * .14} ${r * .14} ${-r} 0Q${-r * .14} ${-r * .14} 0 ${-r}Z" fill="${c.spark}" filter="url(#gs)" opacity="0" transform="scale(.3)"><animate attributeName="opacity" values="0;1;0" dur="1.2s" begin="${begin}" repeatCount="indefinite"/><animateTransform attributeName="transform" type="scale" values=".3;1;.3" dur="1.2s" begin="${begin}" repeatCount="indefinite"/></path></g>`;
+    out.push(star(ox, oy, 9, '0s'), star(ox + ow, oy + oh, 9, '.3s'), star(ox + ow, oy, 7, '.6s'), star(ox, oy + oh, 7, '.9s'), star(ox + ow * .32, oy, 5, '.45s'), star(ox + ow * .7, oy + oh, 5, '1.05s'));
   }
   out.push(`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${c.acc}"/>`);
   if (fx) {
