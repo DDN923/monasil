@@ -1,10 +1,10 @@
 // 모두가 나를 싫어한다 — 퀘스트창 SVG
-// /api/quest?t=n|h&a=1&k=메인&q=퀘스트명&d=설명&due=기한&r=보상&f=실패&fx=0(반짝임 끔)
+// /api/quest?t=n|h&a=1&k=메인&q=퀘스트명&d=설명&due=기한&r=보상&f=실패&fx=0(반짝임·테두리 효과 끔)
 const TH = {
   n: { bg:'#070B14', box:'#0E1526', line:'#2B3A5C', acc:'#D9B36C', bdL:'#3C5A8F', bdT:'#AFC6EE',
-       sub:'#A9B4C8', title:'#F2EEE4', desc:'#C9D1E0', lab:'#8D9AB3', val:'#E6E9F0', fail:'#E9A3A8', btnT:'#0E1526' },
+       sub:'#A9B4C8', title:'#F2EEE4', desc:'#C9D1E0', lab:'#8D9AB3', val:'#E6E9F0', fail:'#E9A3A8', btnT:'#0E1526', glow:'#FFD978', spark:'#FFF1C4' },
   h: { bg:'#070B14', box:'#140E16', line:'#4A2530', acc:'#E0606B', bdL:'#6B2A35', bdT:'#F0B3B8',
-       sub:'#BBA9B0', title:'#F4ECEC', desc:'#D6C9CC', lab:'#A3929A', val:'#EEE6E8', fail:'#F0A3AA', btnT:'#140E16' },
+       sub:'#BBA9B0', title:'#F4ECEC', desc:'#D6C9CC', lab:'#A3929A', val:'#EEE6E8', fail:'#F0A3AA', btnT:'#140E16', glow:'#FF8A93', spark:'#FFD3D6' },
 };
 const W = 420, M = 10, P = 22, IW = W - 2*M - 2*P;
 const SANS = "'Noto Sans KR','Apple SD Gothic Neo','Malgun Gothic',sans-serif";
@@ -14,7 +14,11 @@ const SERIF = "'Noto Serif KR','Nanum Myeongjo',serif";
 const acceptBtn = (c, x, y, w, h, fx) => {
   const out = [];
   if (fx) {
-    out.push(`<rect x="${x - 3}" y="${y - 3}" width="${w + 6}" height="${h + 6}" fill="none" stroke="${c.acc}" stroke-width="1.5" filter="url(#gl)" opacity="0"><animate attributeName="opacity" values="0;.85;0" dur="2.4s" repeatCount="indefinite"/></rect>`);
+    // 금빛 테두리: 번지는 후광 + 선명한 테두리 깜빡임 + 테두리를 따라 도는 빛
+    const ox = x - 4, oy = y - 4, ow = w + 8, oh = h + 8, per = 2 * (ow + oh), dash = 70;
+    out.push(`<rect x="${ox}" y="${oy}" width="${ow}" height="${oh}" fill="none" stroke="${c.glow}" stroke-width="3" filter="url(#gl)" opacity="0"><animate attributeName="opacity" values="0;.9;0" dur="2.4s" repeatCount="indefinite"/></rect>`);
+    out.push(`<rect x="${ox}" y="${oy}" width="${ow}" height="${oh}" fill="none" stroke="${c.glow}" stroke-width="1.2" opacity=".35"><animate attributeName="opacity" values=".35;1;.35" dur="2.4s" repeatCount="indefinite"/></rect>`);
+    out.push(`<rect x="${ox}" y="${oy}" width="${ow}" height="${oh}" fill="none" stroke="${c.spark}" stroke-width="2" stroke-linecap="round" stroke-dasharray="${dash} ${per - dash}" filter="url(#gs)"><animate attributeName="stroke-dashoffset" from="0" to="${-per}" dur="2.4s" repeatCount="indefinite"/></rect>`);
   }
   out.push(`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${c.acc}"/>`);
   if (fx) {
@@ -141,7 +145,8 @@ module.exports = (req, res) => {
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">
 <defs><linearGradient id="ln" x1="0" x2="1"><stop offset="0" stop-color="${c.bdL}"/><stop offset="1" stop-color="${c.bdL}" stop-opacity="0"/></linearGradient>
 <linearGradient id="sh" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".6"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
-<filter id="gl" x="-10%" y="-40%" width="120%" height="180%"><feGaussianBlur stdDeviation="2.5"/></filter>${btnClip}</defs>
+<filter id="gl" x="-10%" y="-60%" width="120%" height="220%"><feGaussianBlur stdDeviation="3"/></filter>
+<filter id="gs" x="-10%" y="-60%" width="120%" height="220%"><feGaussianBlur stdDeviation="1.6" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>${btnClip}</defs>
 <rect width="${W}" height="${H}" rx="6" fill="${c.bg}"/>
 <rect x="${M + .5}" y="${M + .5}" width="${bw2 - 1}" height="${bh - 1}" fill="${c.box}" stroke="${c.line}"/>
 ${corner(M, M, 1, 1)}${corner(W - M, M, -1, 1)}${corner(M, H - M, 1, -1)}${corner(W - M, H - M, -1, -1)}
