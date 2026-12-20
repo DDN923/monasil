@@ -1,14 +1,33 @@
 // 모두가 나를 싫어한다 — 퀘스트창 SVG
-// /api/quest?t=n|h&a=1&k=메인&q=퀘스트명&d=설명&due=기한&r=보상&f=실패
+// /api/quest?t=n|h&a=1&k=메인&q=퀘스트명&d=설명&due=기한&r=보상&f=실패&fx=0(반짝임·테두리 효과 끔)
 const TH = {
   n: { bg:'#070B14', box:'#0E1526', line:'#2B3A5C', acc:'#D9B36C', bdL:'#3C5A8F', bdT:'#AFC6EE',
-       sub:'#A9B4C8', title:'#F2EEE4', desc:'#C9D1E0', lab:'#8D9AB3', val:'#E6E9F0', fail:'#E9A3A8', btnT:'#0E1526' },
+       sub:'#A9B4C8', title:'#F2EEE4', desc:'#C9D1E0', lab:'#8D9AB3', val:'#E6E9F0', fail:'#E9A3A8', btnT:'#0E1526', glow:'#FFD978', spark:'#FFF1C4' },
   h: { bg:'#070B14', box:'#140E16', line:'#4A2530', acc:'#E0606B', bdL:'#6B2A35', bdT:'#F0B3B8',
-       sub:'#BBA9B0', title:'#F4ECEC', desc:'#D6C9CC', lab:'#A3929A', val:'#EEE6E8', fail:'#F0A3AA', btnT:'#140E16' },
+       sub:'#BBA9B0', title:'#F4ECEC', desc:'#D6C9CC', lab:'#A3929A', val:'#EEE6E8', fail:'#F0A3AA', btnT:'#140E16', glow:'#FF8A93', spark:'#FFD3D6' },
 };
 const W = 420, M = 10, P = 22, IW = W - 2*M - 2*P;
 const SANS = "'Noto Sans KR','Apple SD Gothic Neo','Malgun Gothic',sans-serif";
 const SERIF = "'Noto Serif KR','Nanum Myeongjo',serif";
+
+// 수락 버튼: 빛줄기가 지나가는 반짝임 + 테두리 은은한 발광 (fx=0이면 정지 버튼)
+const acceptBtn = (c, x, y, w, h, fx) => {
+  const out = [];
+  if (fx) {
+    // 금빛 테두리: 번지는 후광 + 선명한 테두리 깜빡임 + 테두리를 따라 도는 빛
+    const ox = x - 4, oy = y - 4, ow = w + 8, oh = h + 8, per = 2 * (ow + oh), dash = 70;
+    out.push(`<rect x="${ox}" y="${oy}" width="${ow}" height="${oh}" fill="none" stroke="${c.glow}" stroke-width="3" filter="url(#gl)" opacity="0"><animate attributeName="opacity" values="0;.9;0" dur="2.4s" repeatCount="indefinite"/></rect>`);
+    out.push(`<rect x="${ox}" y="${oy}" width="${ow}" height="${oh}" fill="none" stroke="${c.glow}" stroke-width="1.2" opacity=".35"><animate attributeName="opacity" values=".35;1;.35" dur="2.4s" repeatCount="indefinite"/></rect>`);
+    out.push(`<rect x="${ox}" y="${oy}" width="${ow}" height="${oh}" fill="none" stroke="${c.spark}" stroke-width="2" stroke-linecap="round" stroke-dasharray="${dash} ${per - dash}" filter="url(#gs)"><animate attributeName="stroke-dashoffset" from="0" to="${-per}" dur="2.4s" repeatCount="indefinite"/></rect>`);
+  }
+  out.push(`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${c.acc}"/>`);
+  if (fx) {
+    const bw = 46, from = x - bw - h, to = x + w + h;
+    out.push(`<g clip-path="url(#bc)"><g transform="translate(${from} 0)"><animateTransform attributeName="transform" type="translate" values="${from} 0;${to} 0;${to} 0" keyTimes="0;.5;1" dur="2.4s" repeatCount="indefinite"/><path d="M${h * .35} ${y}h${bw}l${-h * .35 * 2} ${h}h${-bw}z" fill="url(#sh)"/></g></g>`);
+  }
+  out.push(`<text x="${x + w/2}" y="${y + 29}" text-anchor="middle" font-family="${SANS}" font-size="16" font-weight="700" letter-spacing="4" fill="${c.btnT}">수락</text>`);
+  return { svg: out.join(''), clip: `<clipPath id="bc"><rect x="${x}" y="${y}" width="${w}" height="${h}"/></clipPath>` };
+};
 
 const esc = s => String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
 const clean = (v, max) => {
@@ -51,6 +70,8 @@ module.exports = (req, res) => {
   const hard = String(q0.t || 'n').toLowerCase().startsWith('h');
   const acceptOnly = !hard && String(q0.a || '') === '1'; // 첫 퀘스트 등: 일반 색, 수락 버튼만
   const c = hard ? TH.h : TH.n;
+  const fx = String(q0.fx || '') !== '0'; // 반짝임 기본 켜짐, fx=0이면 끔
+  let btnClip = '';
   const kind = clean(q0.k, 8) || (hard ? '강제 퀘스트' : '메인 퀘스트');
   const title = clean(q0.q, 40) || '새로운 퀘스트';
   const desc = clean(q0.d, 70);
@@ -108,15 +129,12 @@ module.exports = (req, res) => {
   if (hard) {
     parts.push(`<text x="${X}" y="${y + 13}" font-family="${SANS}" font-size="13" font-weight="500" fill="${c.acc}">※ 이 퀘스트는 거절할 수 없습니다.</text>`);
     y += 24;
-    parts.push(`<rect x="${X}" y="${y}" width="${IW}" height="${BH}" fill="${c.acc}"/>`);
-    parts.push(`<text x="${X + IW/2}" y="${y + 29}" text-anchor="middle" font-family="${SANS}" font-size="16" font-weight="700" letter-spacing="4" fill="${c.btnT}">수락</text>`);
+    const b = acceptBtn(c, X, y, IW, BH, fx); parts.push(b.svg); btnClip = b.clip;
   } else if (acceptOnly) {
-    parts.push(`<rect x="${X}" y="${y}" width="${IW}" height="${BH}" fill="${c.acc}"/>`);
-    parts.push(`<text x="${X + IW/2}" y="${y + 29}" text-anchor="middle" font-family="${SANS}" font-size="16" font-weight="700" letter-spacing="4" fill="${c.btnT}">수락</text>`);
+    const b = acceptBtn(c, X, y, IW, BH, fx); parts.push(b.svg); btnClip = b.clip;
   } else {
     const bw = (IW - 12) / 2;
-    parts.push(`<rect x="${X}" y="${y}" width="${bw}" height="${BH}" fill="${c.acc}"/>`);
-    parts.push(`<text x="${X + bw/2}" y="${y + 29}" text-anchor="middle" font-family="${SANS}" font-size="16" font-weight="700" letter-spacing="4" fill="${c.btnT}">수락</text>`);
+    const b = acceptBtn(c, X, y, bw, BH, fx); parts.push(b.svg); btnClip = b.clip;
     parts.push(`<rect x="${X + bw + 12.5}" y="${y + 0.5}" width="${bw - 1}" height="${BH - 1}" fill="none" stroke="${c.bdL}"/>`);
     parts.push(`<text x="${X + bw*1.5 + 12}" y="${y + 29}" text-anchor="middle" font-family="${SANS}" font-size="16" font-weight="500" letter-spacing="4" fill="${c.bdT}">거절</text>`);
   }
@@ -125,7 +143,10 @@ module.exports = (req, res) => {
   const bh = H - 2*M, bw2 = W - 2*M;
   const corner = (x, yy, dx, dy) => `<path d="M${x + dx*16} ${yy}H${x}V${yy + dy*16}" fill="none" stroke="${c.acc}" stroke-width="2"/>`;
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">
-<defs><linearGradient id="ln" x1="0" x2="1"><stop offset="0" stop-color="${c.bdL}"/><stop offset="1" stop-color="${c.bdL}" stop-opacity="0"/></linearGradient></defs>
+<defs><linearGradient id="ln" x1="0" x2="1"><stop offset="0" stop-color="${c.bdL}"/><stop offset="1" stop-color="${c.bdL}" stop-opacity="0"/></linearGradient>
+<linearGradient id="sh" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".6"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+<filter id="gl" x="-10%" y="-60%" width="120%" height="220%"><feGaussianBlur stdDeviation="3"/></filter>
+<filter id="gs" x="-10%" y="-60%" width="120%" height="220%"><feGaussianBlur stdDeviation="1.6" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>${btnClip}</defs>
 <rect width="${W}" height="${H}" rx="6" fill="${c.bg}"/>
 <rect x="${M + .5}" y="${M + .5}" width="${bw2 - 1}" height="${bh - 1}" fill="${c.box}" stroke="${c.line}"/>
 ${corner(M, M, 1, 1)}${corner(W - M, M, -1, 1)}${corner(M, H - M, 1, -1)}${corner(W - M, H - M, -1, -1)}
