@@ -10,16 +10,15 @@ const W = 420, M = 10, P = 28, IW = W - 2*M - 2*P;
 const SANS = "'Noto Sans KR','Apple SD Gothic Neo','Malgun Gothic',sans-serif";
 const SERIF = "'Noto Serif KR','Nanum Myeongjo',serif";
 
-// 수락 버튼: 버튼 안 빛줄기 + 테두리 반짝임(별빛) (fx=0이면 정지 버튼)
+// 수락 버튼: 버튼 안 빛줄기 + 둘레로 번지는 빛 (fx=0이면 정지 버튼)
 const acceptBtn = (c, x, y, w, h, fx) => {
   const out = [];
   if (fx) {
-    // 테두리 반짝임: 네모칸 전체가 두 번씩 반짝이는 후광 + 모서리·변에 번갈아 뜨는 별빛 (일반 금색, 강제 붉은색)
-    const ox = x - 4, oy = y - 4, ow = w + 8, oh = h + 8, D = '2.4s', KT = '0;.15;.3;.45;.6;1';
-    out.push(`<rect x="${ox}" y="${oy}" width="${ow}" height="${oh}" fill="none" stroke="${c.glow}" stroke-width="4" filter="url(#gl)" opacity="0"><animate attributeName="opacity" values="0;1;.25;1;0;0" keyTimes="${KT}" dur="${D}" repeatCount="indefinite"/></rect>`);
-    out.push(`<rect x="${ox}" y="${oy}" width="${ow}" height="${oh}" fill="none" stroke="${c.glow}" stroke-width="1.4" opacity=".45"><animate attributeName="opacity" values=".45;1;.6;1;.45;.45" keyTimes="${KT}" dur="${D}" repeatCount="indefinite"/></rect>`);
-    const star = (sx, sy, r, begin) => `<g transform="translate(${sx} ${sy})"><path d="M0 ${-r}Q${r * .14} ${-r * .14} ${r} 0Q${r * .14} ${r * .14} 0 ${r}Q${-r * .14} ${r * .14} ${-r} 0Q${-r * .14} ${-r * .14} 0 ${-r}Z" fill="${c.spark}" filter="url(#gs)" opacity="0" transform="scale(.3)"><animate attributeName="opacity" values="0;1;0" dur="1.2s" begin="${begin}" repeatCount="indefinite"/><animateTransform attributeName="transform" type="scale" values=".3;1;.3" dur="1.2s" begin="${begin}" repeatCount="indefinite"/></path></g>`;
-    out.push(star(ox, oy, 9, '0s'), star(ox + ow, oy + oh, 9, '.3s'), star(ox + ow, oy, 7, '.6s'), star(ox, oy + oh, 7, '.9s'), star(ox + ow * .32, oy, 5, '.45s'), star(ox + ow * .7, oy + oh, 5, '1.05s'));
+    // 번지는 빛: 버튼 둘레의 넓은 후광이 숨 쉬듯 커졌다 작아지고, 빛 테두리가 바깥으로 퍼지며 사라짐 (일반 금색, 강제 붉은색)
+    const D = '2.4s', cx = x + w / 2, cy = y + h / 2;
+    out.push(`<rect x="${x - 6}" y="${y - 6}" width="${w + 12}" height="${h + 12}" rx="4" fill="${c.glow}" filter="url(#gw)" opacity=".25"><animate attributeName="opacity" values=".25;.85;.25" dur="${D}" repeatCount="indefinite"/></rect>`);
+    out.push(`<g transform="translate(${cx} ${cy})"><rect x="${-w / 2 - 3}" y="${-h / 2 - 3}" width="${w + 6}" height="${h + 6}" fill="none" stroke="${c.glow}" stroke-width="3" filter="url(#gl)" opacity="0"><animate attributeName="opacity" values="0;.95;0" keyTimes="0;.25;1" dur="${D}" repeatCount="indefinite"/><animateTransform attributeName="transform" type="scale" values="1 1;${((w + 34) / w).toFixed(3)} ${((h + 26) / h).toFixed(3)}" dur="${D}" repeatCount="indefinite"/></rect></g>`);
+    out.push(`<rect x="${x - 3}" y="${y - 3}" width="${w + 6}" height="${h + 6}" fill="none" stroke="${c.spark}" stroke-width="1.4" opacity=".5"><animate attributeName="opacity" values=".5;1;.5" dur="${D}" repeatCount="indefinite"/></rect>`);
   }
   out.push(`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${c.acc}"/>`);
   if (fx) {
@@ -150,6 +149,7 @@ module.exports = (req, res) => {
 <g id="cn" fill="none" stroke="${c.orn}" stroke-width="2" opacity=".85"><path d="M0 134V0H134M9 110V58Q9 9 58 9H110M0 78Q5 36 32 32Q36 5 78 0M13 57C19 22 64 29 47 46C37 54 31 37 43 39M57 13C22 19 29 64 46 47"/><path fill="${c.orn}" d="M8 8Q25 11 26 26Q11 25 8 8M10 38Q11 26 22 30ZM38 10Q26 11 30 22Z"/></g>
 <linearGradient id="ln" x1="0" x2="1"><stop offset="0" stop-color="${c.bdL}"/><stop offset="1" stop-color="${c.bdL}" stop-opacity="0"/></linearGradient>
 <linearGradient id="sh" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".6"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+<filter id="gw" x="-30%" y="-150%" width="160%" height="400%"><feGaussianBlur stdDeviation="9"/></filter>
 <filter id="gl" x="-10%" y="-60%" width="120%" height="220%"><feGaussianBlur stdDeviation="3"/></filter>
 <filter id="gs" x="-10%" y="-60%" width="120%" height="220%"><feGaussianBlur stdDeviation="1.6" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>${btnClip}</defs>
 <rect width="${W}" height="${H}" rx="14" fill="url(#bgr)"/>
