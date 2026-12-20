@@ -185,14 +185,15 @@ button{cursor:pointer}
 .chips button{min-height:44px;padding:0 16px;background:transparent;border:1px solid var(--line);color:var(--mute);font-size:15px}
 .chips button.on{background:var(--gold);border-color:var(--gold);color:#140e08}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:16px}
-.card{all:unset;cursor:pointer;display:block;background:var(--panel);border:1px solid var(--line);padding:8px;transition:transform .25s,border-color .25s}
+.card{all:unset;box-sizing:border-box;cursor:pointer;display:flex;flex-direction:column;justify-content:flex-start;align-items:stretch;height:100%;background:var(--panel);border:1px solid var(--line);padding:8px;transition:transform .25s,border-color .25s}
 .card:hover,.card:focus-visible{border-color:var(--gold);transform:translateY(-3px)}
-.card .ph{position:relative;aspect-ratio:3/4;overflow:hidden;background:#efe6d8}
+.card .ph{flex:none;position:relative;aspect-ratio:3/4;overflow:hidden;background:#efe6d8}
 .card img{width:100%;height:100%;object-fit:cover}
 .card .ph::after{content:"";position:absolute;inset:auto 0 0;height:45%;background:linear-gradient(transparent,rgba(12,9,9,.85))}
 .card .nm{position:absolute;left:12px;bottom:10px;z-index:1;color:#fff;font-weight:800;font-size:20px;font-family:"Nanum Myeongjo",serif}
-.card .rl{display:flex;justify-content:space-between;gap:8px;padding:10px 4px 2px;font-size:14px;color:var(--mute)}
-.card .rl b{font-weight:400;color:var(--ink);white-space:nowrap}
+.card .rl{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;padding:10px 4px 2px;font-size:14px;line-height:1.5;color:var(--mute)}
+.card .rl span{flex:1;min-height:3em;word-break:keep-all;overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;overflow:hidden}
+.card .rl b{flex:none;font-weight:400;color:var(--ink);white-space:nowrap}
 .empty{width:100%;height:100%;display:grid;place-items:center;align-content:center;gap:8px;background:repeating-linear-gradient(135deg,#1c1515 0 10px,#211919 10px 20px);color:var(--mute);font-size:14px;text-align:center}
 .empty svg{width:56px;height:56px;opacity:.6}
 dialog{max-width:min(880px,94vw);width:100%;padding:0;border:1px solid var(--gold2);background:var(--panel);color:var(--ink)}
@@ -209,7 +210,7 @@ dialog::backdrop{background:rgba(0,0,0,.75)}
 .dlg dt{color:var(--mute)}
 .dlg dd{margin:0}
 .dlg .hid{margin-top:18px;padding:12px 14px;border:1px dashed rgba(200,164,94,.4);color:var(--mute);font-size:15px}
-@media(max-width:640px){.dlg{grid-template-columns:minmax(0,1fr)}.dlg .ph{aspect-ratio:4/3}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.card .nm{font-size:17px}.card .rl{font-size:13px;flex-direction:column;gap:0}}
+@media(max-width:640px){.dlg{grid-template-columns:minmax(0,1fr)}.dlg .ph{aspect-ratio:4/3}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.card .nm{font-size:17px}.card .rl{font-size:13px;flex-direction:column;gap:2px}.card .rl span{flex:none}}
 </style>
 <section class="band chars" id="characters"><div class="wrap">
 <h2>등장인물</h2>
