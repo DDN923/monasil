@@ -90,11 +90,14 @@ function render(q0) {
   return `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}"><title>호감도 현황 · 모두가 나를 싫어한다</title><defs>${DEFS(hard)}</defs>${FRAME(H)}<text x="380" y="${hard ? 76 : 82}" fill="#ffedcd" text-anchor="middle" letter-spacing="3" font-size="38" font-family="${SERIF}" font-weight="700">호감도 현황</text>${badge}<path d="M52 ${TOP}H708" stroke="url(#gold)"/>${rows}</svg>`;
 }
 
-// 주소의 '+'는 원래 공백으로 읽힌다. '+10%' 같은 값이 살아남게 글자 그대로 읽는다.
+// 주소의 '+'는 공백으로 읽히거나 중간에 공백으로 바뀌어 온다. 띄어쓰기는 _로 쓰므로
+// '_ 10%'처럼 _ 뒤(또는 맨 앞)에 온 공백+숫자는 원래 '+'였던 것으로 되돌린다.
 const readQuery = req => {
   const i = String(req.url || '').indexOf('?');
-  return i < 0 ? (req.query || {}) : Object.fromEntries(new URLSearchParams(req.url.slice(i + 1).replace(/\+/g, '%2B')));
+  const q = i < 0 ? (req.query || {}) : Object.fromEntries(new URLSearchParams(req.url.slice(i + 1).replace(/\+/g, '%2B')));
+  return Object.fromEntries(Object.entries(q).map(([k, v]) => [k, String(v).replace(/(^|_) (?=\d)/g, '$1+')]));
 };
+
 module.exports = (req, res) => {
   res.setHeader('Content-Type', 'image/svg+xml; charset=utf-8');
   res.setHeader('Cache-Control', 'public, max-age=86400, s-maxage=31536000, immutable');
