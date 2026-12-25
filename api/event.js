@@ -1,5 +1,6 @@
 // 모두가 나를 싫어한다 — 이벤트 배너 SVG (유진 디자인 기반)
 // /api/event?k=종류&n=이름&a=이전단계&b=다음단계&m=한줄
+//   k 를 빼면 서버가 고른다: n=루트 → route, n=특성 → trait, 나머지는 a·b 단계를 견줘 up·down·love·bond
 //   k : bond(영원의 짝) · love(사랑) · up(단계 상승) · down(단계 하락) · route(히든 루트) · trait(특성 획득)
 //   n : 인물 이름 (route·trait은 생략)
 //   a / b : 이전 단계 / 다음 단계. route·trait은 b에 루트명·특성명
@@ -25,8 +26,19 @@ const clean = (v, max) => {
 const cw = ch => ch === ' ' ? 0.3 : ch.codePointAt(0) >= 0x2E80 ? 1 : /[A-Z0-9]/.test(ch) ? 0.62 : 0.52;
 const tw = (s, size) => [...s].reduce((a, ch) => a + cw(ch) * size, 0);
 
+const ORDER = ['혐오', '경계', '무관심', '보통', '인정', '신뢰', '호감', '애정', '사랑', '영원의짝'];
+const rank = v => ORDER.indexOf(clean(v, 20).replace('복종', '영원의짝').replace(/[^가-힣]/g, ''));
+function guess(q) {
+  const n = clean(q.n, 20);
+  if (n === '루트') return 'route';
+  if (n === '특성') return 'trait';
+  const a = rank(q.a), b = rank(q.b);
+  if (a >= 0 && b >= 0 && b < a) return 'down';
+  return b === 9 ? 'bond' : b === 8 ? 'love' : 'up';
+}
+
 function render(q0) {
-  const key = String(q0.k || 'up').toLowerCase();
+  const key = String(q0.k || guess(q0)).toLowerCase();
   const K = KINDS[key] || KINDS.up, c = K.col;
   const fixed = !!K.title; // route·trait: 제목 | 이름
   const a = clean(q0.a, 6).replace('복종', '영원의 짝');
@@ -71,9 +83,14 @@ function render(q0) {
 ${msg ? `<text x="170" y="132" fill="#e4d9d6" font-size="25" font-family="${SANS}">${esc(msg)}</text>` : ''}</g></svg>`;
 }
 
+// 주소의 '+'는 원래 공백으로 읽힌다. '+10%' 같은 값이 살아남게 글자 그대로 읽는다.
+const readQuery = req => {
+  const i = String(req.url || '').indexOf('?');
+  return i < 0 ? (req.query || {}) : Object.fromEntries(new URLSearchParams(req.url.slice(i + 1).replace(/\+/g, '%2B')));
+};
 module.exports = (req, res) => {
   res.setHeader('Content-Type', 'image/svg+xml; charset=utf-8');
   res.setHeader('Cache-Control', 'public, max-age=86400, s-maxage=31536000, immutable');
-  res.status(200).send(render(req.query || {}));
+  res.status(200).send(render(readQuery(req)));
 };
 module.exports.render = render;

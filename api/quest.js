@@ -61,8 +61,13 @@ function wrap(text, size, width) {
   return out;
 }
 
+// 주소의 '+'는 원래 공백으로 읽힌다. '+10%' 같은 값이 살아남게 글자 그대로 읽는다.
+const readQuery = req => {
+  const i = String(req.url || '').indexOf('?');
+  return i < 0 ? (req.query || {}) : Object.fromEntries(new URLSearchParams(req.url.slice(i + 1).replace(/\+/g, '%2B')));
+};
 module.exports = (req, res) => {
-  const q0 = req.query || {};
+  const q0 = readQuery(req);
   const hard = String(q0.t || 'n').toLowerCase().startsWith('h');
   const acceptOnly = !hard && String(q0.a || '') === '1'; // 첫 퀘스트 등: 일반 색, 수락 버튼만
   const c = hard ? TH.h : TH.n;
