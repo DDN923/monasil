@@ -61,16 +61,8 @@ function wrap(text, size, width) {
   return out;
 }
 
-// 주소의 '+'는 공백으로 읽히거나 중간에 공백으로 바뀌어 온다. 띄어쓰기는 _로 쓰므로
-// '_ 10%'처럼 _ 뒤(또는 맨 앞)에 온 공백+숫자는 원래 '+'였던 것으로 되돌린다.
-const readQuery = req => {
-  const i = String(req.url || '').indexOf('?');
-  const q = i < 0 ? (req.query || {}) : Object.fromEntries(new URLSearchParams(req.url.slice(i + 1).replace(/\+/g, '%2B')));
-  return Object.fromEntries(Object.entries(q).map(([k, v]) => [k, String(v).replace(/(^|_) (?=\d)/g, '$1+')]));
-};
-
 module.exports = (req, res) => {
-  const q0 = readQuery(req);
+  const q0 = req.query || {};
   const hard = String(q0.t || 'n').toLowerCase().startsWith('h');
   const acceptOnly = !hard && String(q0.a || '') === '1'; // 첫 퀘스트 등: 일반 색, 수락 버튼만
   const c = hard ? TH.h : TH.n;
