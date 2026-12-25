@@ -1,12 +1,13 @@
 // 모두가 나를 싫어한다 — 판정 SVG
-// /api/judge?q=선택_또는_행동&r=굴림&p=확률&s=발동_특성&fx=0(움직임 끔)
-//   결과는 서버가 정한다: 1~5 대성공, 96~100 대실패, 나머지는 굴림이 확률 이하면 성공
+// /api/judge?q=행동&p=확률&v=결과&fx=0(움직임 끔)
+//   v : 대성공 · 성공 · 실패 · 대실패 · 뜻밖(실패했지만 호감도가 오름)
 const KINDS = {
-  crit:   { col:'#ffdf8e', hi:'#fffaea', bg:'#6f4a1c', text:'대성공', label:'CRITICAL SUCCESS' },
-  ok:     { col:'#9fe0c6', hi:'#f0fff8', bg:'#1f4f45', text:'성공', label:'SUCCESS' },
-  no:     { col:'#b7a8c4', hi:'#f3ecf8', bg:'#3b3045', text:'실패', label:'FAILURE' },
-  fumble: { col:'#ff6f7a', hi:'#ffe6e6', bg:'#7a1c2c', text:'대실패', label:'CRITICAL FAILURE' },
-  none:   { col:'#cdb79a', hi:'#fff6e8', bg:'#3c3028', text:'판정', label:'JUDGEMENT' },
+  crit:   { col:'#ffdf8e', hi:'#fffaea', bg:'#6f4a1c', gem:['#fff6d2','#ffd978','#c98a2e','#6d4212'], text:'대성공', label:'CRITICAL SUCCESS' },
+  ok:     { col:'#9fe0c6', hi:'#f0fff8', bg:'#1f4f45', gem:['#dcfff1','#7fd6b6','#2f8a72','#123f37'], text:'성공', label:'SUCCESS' },
+  no:     { col:'#b7a8c4', hi:'#f3ecf8', bg:'#3b3045', gem:['#b9adc4','#75687f','#473c52','#231c2a'], text:'실패', label:'FAILURE' },
+  luck:   { col:'#ffabc6', hi:'#fff0f5', bg:'#6d2c4a', gem:['#ffe3ec','#f58fb0','#a93c67','#4b1630'], text:'실패', label:'뜻밖의 호감' },
+  fumble: { col:'#ff6f7a', hi:'#ffe6e6', bg:'#7a1c2c', gem:['#ffb9b9','#e04a59','#8a1c2e','#3d0a16'], text:'대실패', label:'CRITICAL FAILURE' },
+  none:   { col:'#cdb79a', hi:'#fff6e8', bg:'#3c3028', gem:['#e8d9bd','#a58f6c','#64523a','#2c2318'], text:'판정', label:'JUDGEMENT' },
 };
 const SANS = 'Noto Sans CJK KR,Noto Sans KR,Apple SD Gothic Neo,Malgun Gothic,sans-serif';
 const SERIF = 'Noto Serif CJK KR,Noto Serif KR,Nanum Myeongjo,Batang,serif';
@@ -24,68 +25,70 @@ const fit = (s, size, width) => {
   while (s && tw(s + '…', size) > width) s = [...s].slice(0, -1).join('');
   return s.trimEnd() + '…';
 };
-const num = (v, lo, hi) => {
-  const m = clean(v).match(/\d+/);
-  return m ? Math.min(hi, Math.max(lo, Number(m[0]))) : null;
-};
 
-function judge(r, p) {
-  if (r == null) return 'none';
-  if (r <= 5) return 'crit';
-  if (r >= 96) return 'fumble';
-  if (p == null) return 'none';
-  return r <= p ? 'ok' : 'no';
+function kind(v) {
+  const s = clean(v).replace(/\s/g, '');
+  if (/뜻밖/.test(s)) return 'luck';
+  if (/대성공/.test(s)) return 'crit';
+  if (/대실패/.test(s)) return 'fumble';
+  if (/성공/.test(s)) return 'ok';
+  if (/실패/.test(s)) return 'no';
+  return 'none';
+}
+
+// 육각 보석: 바깥 테두리와 안쪽 면 사이 6면 + 가운데 면
+const pt = (r, i) => { const a = Math.PI / 3 * i - Math.PI / 2; return [r * Math.cos(a), r * Math.sin(a)].map(n => n.toFixed(1)).join(' '); };
+function gem(K, key) {
+  const shade = [0, 1, 2, 3, 2, 1];
+  const faces = shade.map((s, i) => `<path d="M${pt(46, i)}L${pt(46, i + 1)}L${pt(25, i + 1)}L${pt(25, i)}Z" fill="${K.gem[s]}"/>`).join('');
+  const body = `<g stroke="#1a1118" stroke-opacity=".45" stroke-width="1">${faces}<path d="M${[0,1,2,3,4,5].map(i => pt(25, i)).join('L')}Z" fill="url(#t)"/></g>`
+    + `<path d="M${pt(25, 0)}L${pt(25, 5)}L-6 6Z" fill="#fff" opacity=".28"/>`
+    + `<path d="M${[0,1,2,3,4,5].map(i => pt(46, i)).join('L')}Z" fill="none" stroke="url(#g)" stroke-width="2.4" stroke-linejoin="round"/>`;
+  if (key === 'fumble') { // 금이 가서 둘로 갈라진 보석
+    const crack = '4 -44L-5 -28L9 -10L-9 8L7 26L-3 44';
+    return `<path d="M${crack}" fill="none" stroke="${K.col}" stroke-width="7" filter="url(#gl)"/><path d="M${crack}" fill="none" stroke="#1d0a10" stroke-width="7"/>
+<g clip-path="url(#cl)" transform="translate(-4 1) rotate(-4)">${body}</g><g clip-path="url(#cr)" transform="translate(4 -1) rotate(4)">${body}</g>`;
+  }
+  if (key === 'luck') return body + `<path d="M0 17C-27 -2 -13 -20 0 -8C13 -20 27 -2 0 17Z" fill="#fff3f7" stroke="#a93c67" stroke-width="1.4"/>`;
+  if (key === 'crit') return `<g fill="url(#g)">${[0,1,2,3,4,5].map(i => `<path d="M0 -61L5 -44H-5Z" transform="rotate(${i * 60 + 30})"/>`).join('')}</g>` + body
+    + `<path d="M0 -20Q3 -3 20 0Q3 3 0 20Q-3 3 -20 0Q-3 -3 0 -20Z" fill="#fffdf2"/>`;
+  return body;
 }
 
 function render(q0) {
-  const r = num(q0.r, 1, 100), p = num(q0.p, 0, 100), fx = String(q0.fx) !== '0';
-  const key = judge(r, p), K = KINDS[key], c = K.col;
+  const m = clean(q0.p).match(/\d+/), p = m ? Math.min(100, Number(m[0])) : null;
+  const fx = String(q0.fx) !== '0', key = kind(q0.v), K = KINDS[key], c = K.col;
   const big = key === 'crit' || key === 'fumble';
-  const trait = fit(clean(q0.s).replace(/^없음$/, ''), 20, 170);
-  const pick = fit(clean(q0.q) || '운명의 주사위', 27, 396);
-  const T = 0.9; // 주사위가 멈추는 때(초)
-  // 움직임을 지원하지 않는 화면에서는 멈춘 결과가 그대로 보인다
-  const show = (from = 0, dur = 0.35) => fx ? `<animate attributeName="opacity" values="${from};${from};1" keyTimes="0;${(T / (T + dur)).toFixed(3)};1" dur="${(T + dur).toFixed(2)}s"/>` : '';
-  const seed = (r || 50) * 7 + (p || 50);
-  const rolls = fx ? [0, 1, 2, 3, 4, 5].map(i => {
-    const a = (i / 6).toFixed(3), b = ((i + 1) / 6).toFixed(3);
-    const kt = i === 0 ? `0;${b};1` : i === 5 ? `0;${a};1` : `0;${a};${b};1`;
-    const vs = i === 0 ? '1;0;0' : i === 5 ? '0;1;1' : '0;1;0;0';
-    return `<text y="11" opacity="0">${(seed * (i + 3) * 13) % 100 + 1}<animate attributeName="opacity" calcMode="discrete" values="${vs}" keyTimes="${kt}" dur="${T}s"/></text>`;
-  }).join('') : '';
-  const X0 = 164, X1 = 548, px = v => X0 + (X1 - X0) * v / 100;
+  const act = fit(clean(q0.q) || '당신의 선택', 28, 396);
+  const T = 0.6; // 막대가 차오르는 시간(초). 움직임을 지원하지 않으면 끝난 모습이 그대로 보인다
+  const show = fx ? `<animate attributeName="opacity" values="0;0;1" keyTimes="0;.6;1" dur="${(T / .6).toFixed(2)}s"/>` : '';
+  const X0 = 164, X1 = 548, px = p == null ? X0 : X0 + (X1 - X0) * p / 100;
   const spark = (x, y, s, d) => fx ? `<g transform="translate(${x} ${y}) scale(${s})"><path d="M0 -14Q1 -1 8 0Q1 1 0 14Q-1 1 -8 0Q-1 -1 0 -14" fill="${K.hi}" opacity="0"><animate attributeName="opacity" values="0;1;0" dur="1.6s" begin="${T + d}s" repeatCount="indefinite"/></path></g>` : '';
-  const bar = p == null ? '' : `
-<path d="M${X0} 77H${X1}" stroke="#3a3040" stroke-width="7" stroke-linecap="round"/>
-${p > 0 ? `<path d="M${X0} 77H${px(p).toFixed(1)}" stroke="#c9a56b" stroke-width="7" stroke-linecap="round" opacity=".78"/>` : ''}
-<path d="M${px(p).toFixed(1)} 67v20" stroke="#f3dcae" stroke-width="2"/>
-${r == null ? '' : `<g transform="translate(${px(r).toFixed(1)} 77)">${fx ? `<animateTransform attributeName="transform" type="translate" values="${X0} 77;${X1} 77;${px(Math.max(0, r - 12)).toFixed(1)} 77;${px(r).toFixed(1)} 77" keyTimes="0;.45;.8;1" dur="${T}s"/>` : ''}<path d="M0 -13L9 0L0 13L-9 0Z" fill="${K.hi}" stroke="#120d16" stroke-width="2.5"/></g>`}`;
   return `<svg xmlns="http://www.w3.org/2000/svg" width="760" height="136" viewBox="0 0 760 136">
-<title>${K.text}${r == null ? '' : ` · 굴림 ${r}`}${p == null ? '' : ` / 확률 ${p}%`}</title>
+<title>${K.text}${key === 'luck' ? ' · 뜻밖의 호감' : ''}${p == null ? '' : ` / 확률 ${p}%`}</title>
 <defs>
 <radialGradient id="bg" cx="100%" cy="50%" r="80%"><stop stop-color="${K.bg}"/><stop offset=".55" stop-color="#1a141d"/><stop offset="1" stop-color="#0e0c12"/></radialGradient>
 <linearGradient id="edge"><stop stop-color="#886c50"/><stop offset=".6" stop-color="#6c5542"/><stop offset="1" stop-color="${c}"/></linearGradient>
-<linearGradient id="d" x2=".7" y2="1"><stop stop-color="#5a3a63"/><stop offset=".5" stop-color="#2d1c36"/><stop offset="1" stop-color="#160d1c"/></linearGradient>
+<linearGradient id="t" x2=".7" y2="1"><stop stop-color="${K.gem[0]}"/><stop offset=".55" stop-color="${K.gem[1]}"/><stop offset="1" stop-color="${K.gem[2]}"/></linearGradient>
 <linearGradient id="g" x2=".6" y2="1"><stop stop-color="#fff0c9"/><stop offset=".5" stop-color="#d3a45b"/><stop offset="1" stop-color="#7b5226"/></linearGradient>
-<filter id="gl" x="-30%" y="-60%" width="160%" height="220%"><feGaussianBlur stdDeviation="7"/></filter>
+<filter id="gl" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="7"/></filter>
+<clipPath id="cl"><path d="M-70 -60H6L-5 -28L9 -10L-9 8L7 26L-6 60H-70Z"/></clipPath><clipPath id="cr"><path d="M70 -60H6L-5 -28L9 -10L-9 8L7 26L-6 60H70Z"/></clipPath>
 </defs>
 <rect x="3" y="3" width="754" height="130" rx="14" fill="#130f17" stroke="#6c5542" stroke-width="1.4"/>
-<g>${show()}<rect x="3" y="3" width="754" height="130" rx="14" fill="url(#bg)" stroke="url(#edge)" stroke-width="1.4"/></g>
+<g>${show}<rect x="3" y="3" width="754" height="130" rx="14" fill="url(#bg)" stroke="url(#edge)" stroke-width="1.4"/></g>
 <path d="M11 33Q33 33 33 11H727Q727 33 749 33V103Q727 103 727 125H33Q33 103 11 103Z" fill="none" stroke="#b08a5a" opacity=".32"/>
-${big ? `<g>${show()}<rect x="4" y="4" width="752" height="128" rx="13" fill="none" stroke="${c}" stroke-width="2.4"${fx ? '' : ' opacity=".8"'}>${fx ? `<animate attributeName="opacity" values=".9;.25;.9" dur="1.8s" repeatCount="indefinite"/>` : ''}</rect></g>` : ''}
-<g transform="translate(84 68)">
-<g stroke="url(#g)" stroke-width="1.8" stroke-linejoin="round" fill="url(#d)">${fx ? `<animateTransform attributeName="transform" type="rotate" values="-300;24;-6;0" keyTimes="0;.7;.88;1" dur="${T}s"/>` : ''}
-<path d="M0 -50L43.3 -25V25L0 50L-43.3 25V-25Z"/>
-<path d="M0 -50L30 18H-30ZM0 -50L43.3 -25L30 18L43.3 25M0 -50L-43.3 -25L-30 18L-43.3 25M30 18L0 50L-30 18" fill="none" opacity=".62" stroke-width="1.3"/></g>
-<g font-family="Georgia,${SERIF}" font-size="${r === 100 ? 27 : 32}" font-weight="700" text-anchor="middle" fill="#fff4dc" stroke="#1a1020" stroke-width="5" paint-order="stroke" stroke-linejoin="round">${rolls}<text y="11">${r == null ? '?' : r}${fx ? `<animate attributeName="opacity" calcMode="discrete" values="0;1" keyTimes="0;.999" dur="${T}s"/>` : ''}</text></g></g>
-<text x="${X0}" y="46" font-family="${SERIF}" font-size="27" font-weight="700" fill="#fff4e6">${esc(pick)}</text>${bar}
-<g font-family="${SANS}" font-size="20"><text x="${X0}" y="114" fill="#cbbdb8">${p == null ? '' : `확률 ${p}%`}</text>${trait ? `<text x="${X1}" y="114" text-anchor="end" fill="#f2cf86">✧ ${esc(trait)}</text>` : ''}</g>
+${big ? `<g>${show}<rect x="4" y="4" width="752" height="128" rx="13" fill="none" stroke="${c}" stroke-width="2.4" opacity=".8">${fx ? '<animate attributeName="opacity" values=".9;.25;.9" dur="1.8s" repeatCount="indefinite"/>' : ''}</rect></g>` : ''}
+<g transform="translate(86 68)">${key === 'no' || key === 'none' ? '' : `<circle r="34" fill="${c}" opacity=".38" filter="url(#gl)">${fx ? '<animate attributeName="opacity" values=".22;.55;.22" dur="2.4s" repeatCount="indefinite"/>' : ''}</circle>`}<g>${show}${gem(K, key)}</g></g>
+<text x="${X0}" y="47" font-family="${SERIF}" font-size="28" font-weight="700" fill="#fff4e6">${esc(act)}</text>
+${p == null ? '' : `<path d="M${X0} 78H${X1}" stroke="#3a3040" stroke-width="7" stroke-linecap="round"/>
+${p > 0 ? `<path d="M${X0} 78H${px.toFixed(1)}" stroke="#d2ad70" stroke-width="7" stroke-linecap="round">${fx ? `<animate attributeName="d" values="M${X0} 78H${X0};M${X0} 78H${px.toFixed(1)}" dur="${T}s" calcMode="spline" keyTimes="0;1" keySplines=".2 .7 .3 1"/>` : ''}</path>` : ''}
+<text x="${X0}" y="114" font-family="${SANS}" font-size="21" fill="#d6c8c0">성공 확률 ${p}%</text>`}
 <path d="M574 30V106" stroke="#b08a5a" opacity=".45"/>
-<g text-anchor="middle">${show()}
+<g text-anchor="middle">${show}
 ${big ? `<text x="660" y="75" font-family="${SERIF}" font-size="42" font-weight="700" fill="${c}" filter="url(#gl)" opacity=".75">${K.text}</text>` : ''}
-<text x="660" y="75" font-family="${SERIF}" font-size="${big ? 42 : 40}" font-weight="700" fill="${big ? K.hi : c}">${K.text}</text>
-<text x="660" y="101" font-family="Georgia,serif" font-size="${big ? 11.5 : 13}" letter-spacing="${big ? 1.2 : 2.6}" fill="${c}" opacity=".85">${K.label}</text></g>
-${key === 'crit' ? spark(594, 40, .9, 0) + spark(728, 46, .7, .5) + spark(716, 108, .8, .9) + spark(600, 104, .55, 1.2) : ''}
+<text x="660" y="${key === 'luck' ? 69 : 75}" font-family="${SERIF}" font-size="${big ? 42 : key === 'luck' ? 36 : 40}" font-weight="700" fill="${big ? K.hi : key === 'luck' ? '#d9cbdd' : c}">${K.text}</text>
+${key === 'luck' ? `<text x="660" y="101" font-family="${SANS}" font-size="21" font-weight="700" fill="${c}">♥ ${K.label}</text>` : `<text x="660" y="101" font-family="Georgia,serif" font-size="${big ? 11.5 : 13}" letter-spacing="${big ? 1.2 : 2.6}" fill="${c}" opacity=".85">${K.label}</text>`}</g>
+${key === 'crit' ? spark(594, 40, .9, 0) + spark(728, 42, .7, .5) + spark(722, 112, .7, .9) + spark(598, 110, .55, 1.2) : ''}
 </svg>`;
 }
 
@@ -100,4 +103,4 @@ module.exports = (req, res) => {
   res.status(200).send(render(readQuery(req)));
 };
 module.exports.render = render;
-module.exports.judge = judge;
+module.exports.kind = kind;
