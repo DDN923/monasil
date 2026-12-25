@@ -115,12 +115,12 @@ const SCROLL = `<path d="M0 0H52Q66 0 66 -8Q66 -14 60 -14Q55 -14 55 -9.500Q55 -6
 function render(q0) {
   const m = clean(q0.p).match(/\d+/), p = m ? Math.min(100, Number(m[0])) : null;
   const fx = String(q0.fx) !== '0', key = kind(q0.v), K = KINDS[key], c = K.col, luck = key === 'luck', big = key === 'crit' || key === 'fumble';
-  const act = fit(clean(q0.q) || '당신의 선택', 29, 424);
+  const act = fit(clean(q0.q) || '당신의 선택', 24, 424);
   // 움직임을 지원하지 않으면 끝난 모습이 그대로 보인다
   const anim = (vals, times, dur) => fx ? `<animate attributeName="opacity" values="${vals}" keyTimes="${times}" dur="${dur}s"/>` : '';
   const move = (from, dur) => fx ? `<animateTransform attributeName="transform" type="translate" values="${from};0 0" dur="${dur}s" calcMode="spline" keyTimes="0;1" keySplines=".2 .7 .3 1"/>` : '';
   const S = scene(K);
-  const pText = p == null ? '' : `성공 확률 `, pw = p == null ? 0 : tw(pText + p + '%', 23) + 44, aw = tw(act, 29), x0 = 380 - (aw + pw) / 2;
+  const pText = p == null ? '' : `성공 확률 `, pw = p == null ? 0 : tw(pText + p + '%', 24) + 44, aw = tw(act, 24), x0 = 380 - (aw + pw) / 2;
   const half = tw(K.text, 58) / 2 + 26;
   const title = luck
     ? `<text x="380" y="57" font-family="${SERIF}" font-size="43" font-weight="700" letter-spacing="3" fill="url(#ink)">실패</text><g><g transform="translate(305 83)"><g>${fx ? `<animateTransform attributeName="transform" type="scale" values="1;1.25;1;1.18;1;1" keyTimes="0;.1;.22;.34;.5;1" dur="1.6s" ${REP}/>` : ''}<path d="M0 8C-14 -2 -8 -12 0 -5C8 -12 14 -2 0 8Z" fill="#ff8fb4"/></g></g><text x="392" y="91" font-family="${SANS}" font-size="26" font-weight="700" fill="#ffbfd5">뜻밖의 호감</text></g>`
@@ -154,8 +154,8 @@ ${['', 'translate(760 0) scale(-1 1)', 'translate(0 172) scale(1 -1)', 'translat
 <g transform="translate(${n1(380 - sx)} ${sy}) scale(-1 1) translate(66 0) scale(-1 1)">${SCROLL}</g><g transform="translate(${n1(380 + sx)} ${sy}) translate(66 0) scale(-1 1)">${SCROLL}</g>
 ${title}</g>
 <path d="M196 107H366M394 107H564" stroke="url(#line)" stroke-width="1.2" opacity=".8"/>${star(380, 107, 7, '#ffe6ae')}
-<text x="${n1(x0)}" y="145" font-family="${SANS}" font-size="29" font-weight="500" fill="#fff4e8">${esc(act)}</text>
-${p == null ? '' : `${star(n1(x0 + aw + 22), 135, 6, '#dba95f')}<text x="${n1(x0 + aw + 44)}" y="144" font-family="${SANS}" font-size="23" fill="#d9c8d0">${pText}<tspan font-weight="700" fill="#ffdc9a">${p}%</tspan></text>`}
+<text x="${n1(x0)}" y="143" font-family="${SANS}" font-size="24" fill="#d9c8d0">${esc(act)}</text>
+${p == null ? '' : `${star(n1(x0 + aw + 22), 135, 6, '#dba95f')}<text x="${n1(x0 + aw + 44)}" y="143" font-family="${SANS}" font-size="24" fill="#d9c8d0">${pText}<tspan font-weight="700" fill="#ffdc9a">${p}%</tspan></text>`}
 </svg>`;
 }
 
