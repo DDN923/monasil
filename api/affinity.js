@@ -7,8 +7,8 @@ const STAGES = [
   ['혐오', '#B4606F'], ['경계', '#ED9A67'], ['무관심', '#AAA6BA'], ['보통', '#D5D6E1'], ['인정', '#79D2BF'],
   ['신뢰', '#88BAFA'], ['호감', '#F3B8CA'], ['애정', '#FF82B5'], ['사랑', '#FF5574'], ['영원의 짝', '#FFDB88'],
 ];
-const W = 760, ROW = 92, TOP = 122, MAX = 12;
-const PX = 324, GAP = 28; // 10단계 마름모: 첫 칸 x, 칸 간격
+const COLD = 2; // 혐오·경계(0,1)는 적대 단계: 바를 점선으로, 아이콘 속을 비운다
+const W = 760, ROW = 75, TOP = 254, MAX = 12;
 const SANS = 'Noto Sans CJK KR,Apple SD Gothic Neo,Malgun Gothic,sans-serif';
 const SERIF = 'Noto Serif CJK KR,Batang,serif';
 
@@ -40,68 +40,55 @@ function parse(c) {
   }).sort((a, b) => b.st - a.st || b.val - a.val || a.i - b.i);
 }
 
-const dia = (x, r) => `M${x} ${46 - r * 1.25}L${x + r} 46L${x} ${46 + r * 1.25}L${x - r} 46Z`;
-
-// 10단계 길: 지나온 단계는 채우고, 지금 단계는 크게 그려 점수만큼 아래에서 차오른다
-function track(p, k, col) {
-  const bond = p.st === 9, out = [`<path d="M${PX} 46H${PX + GAP * 9}" stroke="#5a4a55" stroke-width="2"/>`];
-  if (p.st) out.push(`<path d="M${PX} 46H${PX + GAP * p.st}" stroke="${col}" stroke-width="2" opacity=".7"/>`);
-  for (let i = 0; i < 10; i++) {
-    const x = PX + GAP * i, now = i === p.st, past = i < p.st, r = now ? 15 : 8, d = dia(x, r);
-    out.push(`<path d="${d}" fill="#17111b" stroke="${now || past ? col : '#6d5c66'}" stroke-width="${now ? 2 : 1.4}"/>`);
-    if (past) out.push(`<path d="${d}" fill="${col}" opacity=".55"/>`);
-    if (now && bond) out.push(`<path d="${d}" fill="url(#gold)"/><use xlink:href="#star" transform="translate(${x} 46) scale(.8)" fill="#fff6dc"><animate attributeName="opacity" values="1;.25;1" dur="1.8s" repeatCount="indefinite"/></use>`);
-    else if (now && p.val > 0) {
-      // 마름모 넓이가 점수와 같게 (높이로 재면 낮은 점수가 거의 안 보인다)
-      const f = p.val / 100, full = r * 2.5, y = 46 + full / 2;
-      const h = full * (f <= .5 ? Math.sqrt(f / 2) : 1 - Math.sqrt((1 - f) / 2));
-      out.push(`<clipPath id="c${k}"><rect x="${x - r}" y="${(y - h).toFixed(1)}" width="${2 * r}" height="${h.toFixed(1)}"><animate attributeName="y" from="${y}" to="${(y - h).toFixed(1)}" dur=".95s" fill="freeze"/><animate attributeName="height" from="0" to="${h.toFixed(1)}" dur=".95s" fill="freeze"/></rect></clipPath><path d="${d}" fill="${col}" clip-path="url(#c${k})"/>`);
-    }
-  }
-  return out.join('');
-}
+const icon = (st, col) => st === 9
+  ? `<g stroke="${col}" stroke-width="2.4" fill="none"><circle cx="221" cy="39" r="10"/><circle cx="233" cy="39" r="10"/><path d="M224 25L227 21L230 25L227 29Z" fill="${col}"/></g>`
+  : `<g transform="translate(227 38) scale(.76)" fill="${col}"><path d="M0 -15L10 0L0 15L-10 0Z" fill="none" stroke="${col}"/>${st < COLD ? '' : '<path d="M0 -9L6 0L0 9L-6 0Z"/>'}</g>`;
 
 function row(p, k) {
-  const [stName, col] = STAGES[p.st], bond = p.st === 9, d = p.delta;
-  const size = Math.min(30, Math.floor(116 / Math.max(1, [...p.name].length)));
+  const [stName, col] = STAGES[p.st];
+  const bond = p.st === 9, cold = p.st < COLD;
   const out = [];
-  if (bond) out.push(`<rect x="42" width="676" height="${ROW}" fill="#ffca60" opacity=".07"/>`);
-  if (k) out.push('<path d="M53 0H707" stroke="#987755" opacity=".32"/>');
-  out.push(`<text x="58" y="56" fill="#fff2e2" font-size="${size}" font-family="${SERIF}" font-weight="700">${esc(p.name)}</text>`);
-  out.push(`<text x="195" y="56" fill="${col}" font-size="${bond ? 25 : 28}" font-family="${SERIF}" font-weight="700">${stName}</text>`);
-  out.push(track(p, k, col));
-  out.push(bond
-    ? `<text x="650" y="58" fill="#ffdb88" text-anchor="end" font-size="34" font-family="${SERIF}" font-weight="700">∞</text>`
-    : `<text x="650" y="56" fill="${p.val < 0 ? '#fc7c87' : '#f7ede4'}" text-anchor="end" font-size="${p.val < -99 ? 24 : 28}" font-family="${SANS}">${p.val < 0 ? '−' + (-p.val) : p.val}</text>`);
-  out.push(`<text x="708" y="55" fill="${d > 0 ? '#88ddbb' : d < 0 ? '#fc7c87' : '#827887'}" text-anchor="end" font-size="24" font-family="${SANS}">${d > 0 ? '+' + d : d < 0 ? '−' + (-d) : '—'}</text>`);
+  out.push(`<rect x="42" width="676" height="${ROW}" fill="${bond ? '#ffca60' : '#ffffff'}" opacity="${bond ? .07 : (k % 2 ? .013 : 0)}"/>`);
+  out.push(`<path d="M53 ${ROW}H707" stroke="#987755" opacity=".32"/>`);
+  out.push(`<text x="58" y="47" fill="#fff2e2" font-size="28" font-family="${SERIF}" font-weight="700">${esc(p.name)}</text>`);
+  out.push(icon(p.st, col));
+  out.push(`<text x="251" y="46" fill="${col}" font-size="26" font-family="${SERIF}" font-weight="700">${stName}</text>`);
+  out.push(`<rect x="393" y="34" width="142" height="7" rx="3.5" fill="#413743"/>`);
+  if (bond) {
+    // 영원의 짝: 금빛으로 가득 찬 바 + 한 번 지나가는 빛
+    out.push(`<rect x="393" y="34" width="142" height="7" rx="3.5" fill="url(#gold)"/>`);
+    out.push(`<rect x="393" y="34" width="30" height="7" rx="3.5" fill="#fff6dc" opacity="0"><animate attributeName="x" values="393;505" dur="1.6s" begin=".6s"/><animate attributeName="opacity" values="0;.8;0" dur="1.6s" begin=".6s"/></rect>`);
+  } else if (p.val > 0) {
+    const w = 142 * p.val / 100;
+    if (cold) out.push(`<path d="M396.5 37.5H${Math.max(396.5, 393 + w - 3.5).toFixed(1)}" stroke="${col}" stroke-width="7" stroke-linecap="round" stroke-dasharray="0.1 10" opacity=".9"/>`);
+    else out.push(`<rect x="393" y="34" width="${w.toFixed(1)}" height="7" rx="3.5" fill="${col}"><animate attributeName="width" from="0" to="${w.toFixed(1)}" dur="0.95s" fill="freeze"/></rect>`);
+  }
+  if (bond) out.push(`<text x="596" y="49" fill="#ffdb88" text-anchor="end" font-size="32" font-family="${SERIF}" font-weight="700">∞</text>`);
+  else out.push(`<text x="596" y="47" fill="${p.val < 0 ? '#fc7c87' : '#f7ede4'}" text-anchor="end" font-size="26" font-family="${SANS}">${p.val < 0 ? '−' + (-p.val) : p.val}</text>`);
+  const d = p.delta;
+  out.push(`<text x="666" y="46" fill="${d > 0 ? '#88ddbb' : d < 0 ? '#fc7c87' : '#827887'}" text-anchor="middle" font-size="26" font-family="${SANS}">${d > 0 ? '+' + d : d < 0 ? '−' + (-d) : '—'}</text>`);
   return `<g transform="translate(0 ${TOP + k * ROW})">${out.join('')}</g>`;
 }
 
+const ORN = `<g transform="translate(380 65)" fill="none" stroke="#e1bf85"><path d="M36 0H188M36 0Q66 -12 100 0Q66 12 36 0Z" opacity=".76"/><use xlink:href="#star" transform="translate(138 0) scale(.65)" fill="#e1bf85"/></g><g transform="translate(380 65) scale(-1 1)" fill="none" stroke="#e1bf85"><path d="M36 0H188M36 0Q66 -12 100 0Q66 12 36 0Z" opacity=".76"/><use xlink:href="#star" transform="translate(138 0) scale(.65)" fill="#e1bf85"/></g><circle cx="380" cy="65" r="28" fill="none" stroke="#dabc8c" stroke-dasharray="70 18" transform="rotate(9 380 65)"/><path d="M382 43A22 22 0 1 0 401 73C378 87 361 56 382 43Z" fill="url(#gold)"/><use xlink:href="#star" transform="translate(388 57) scale(.65)" fill="#ffedc7"/>`;
 const DEFS = (hard) => `<radialGradient id="bg" cy="0%" r="95%"><stop stop-color="${hard ? '#4f1a26' : '#422034'}"/><stop offset=".37" stop-color="#1b1420"/><stop offset="1" stop-color="#0d0c12"/></radialGradient><linearGradient id="gold"><stop stop-color="#916438"/><stop offset=".5" stop-color="#ffe5ad"/><stop offset="1" stop-color="#94663c"/></linearGradient><path id="star" d="M0 -15Q1 -2 9 0Q1 2 0 15Q-1 2 -9 0Q-1 -2 0 -15"/><g id="corner" fill="none" stroke="#d3a76a" stroke-width="1.15" opacity=".85"><path d="M0 134V0H134M9 110V58Q9 9 58 9H110M0 78Q5 36 32 32Q36 5 78 0M13 57C19 22 64 29 47 46C37 54 31 37 43 39M57 13C22 19 29 64 46 47"/><path fill="#d3a76a" d="M8 8Q25 11 26 26Q11 25 8 8M10 38Q11 26 22 30ZM38 10Q26 11 30 22Z"/></g>`;
 const FRAME = H => `<rect width="${W}" height="${H}" rx="22" fill="url(#bg)"/><rect x="14" y="14" width="732" height="${H - 28}" fill="none" stroke="url(#gold)" stroke-width="1.3" stroke-opacity=".8"/><rect x="23" y="23" width="714" height="${H - 46}" rx="47" fill="none" stroke="#987046" opacity=".45"/><use xlink:href="#corner" transform="translate(14 14)"/><use xlink:href="#corner" transform="translate(14 ${H - 14}) scale(1 -1)"/><use xlink:href="#corner" transform="translate(746 14) scale(-1 1)"/><use xlink:href="#corner" transform="translate(746 ${H - 14}) scale(-1 -1)"/>`;
 
 function render(q0) {
   const hard = String(q0.t || '').toLowerCase().startsWith('h');
   const people = parse(q0.c);
-  const H = TOP + Math.max(people.length, 1) * ROW + 44;
+  const end = TOP + Math.max(people.length, 1) * ROW, H = end + 76;
+  const cols = [['인물',110],['관계 단계',286],['단계 진행도',500],['변동',666]]
+    .map(([t, x]) => `<text x="${x}" y="237" fill="#e1bf85" text-anchor="middle" font-size="22" font-family="${SANS}">${t}</text>`).join('');
   const rows = people.length ? people.map(row).join('')
-    : `<text x="380" y="${TOP + 56}" text-anchor="middle" fill="#a89a8f" font-size="26" font-family="${SANS}">아직 만난 인물이 없습니다.</text>`;
-  const badge = hard ? `<text x="380" y="106" fill="#ff8a90" text-anchor="middle" font-size="17" letter-spacing="5" font-family="${SANS}">HARD</text>` : '';
-  return `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}"><title>호감도 현황 · 모두가 나를 싫어한다</title><defs>${DEFS(hard)}</defs>${FRAME(H)}<text x="380" y="${hard ? 76 : 82}" fill="#ffedcd" text-anchor="middle" letter-spacing="3" font-size="38" font-family="${SERIF}" font-weight="700">호감도 현황</text>${badge}<path d="M52 ${TOP}H708" stroke="url(#gold)"/>${rows}</svg>`;
+    : `<text x="380" y="${TOP + 46}" text-anchor="middle" fill="#a89a8f" font-size="24" font-family="${SANS}">아직 만난 인물이 없습니다.</text>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}"><title>호감도 현황 · 모두가 나를 싫어한다</title><defs>${DEFS(hard)}</defs>${FRAME(H)}${ORN}<text x="380" y="146" fill="#ffedcd" text-anchor="middle" letter-spacing="3" font-size="42" font-family="${SERIF}" font-weight="700">호감도 현황</text><text x="380" y="177" fill="#e1bf85" text-anchor="middle" font-size="16" letter-spacing="5" font-family="${SANS}">AFFINITY${hard ? ' · <tspan fill="#ff8a90">HARD</tspan>' : ''}</text><path d="M52 202H708M52 254H708M52 ${end}H708" stroke="url(#gold)"/>${cols}${rows}<text x="380" y="${end + 37}" fill="#cfb695" text-anchor="middle" font-size="21" font-family="${SANS}">단계별 100점 기준　·　직전 턴 대비 변동</text></svg>`;
 }
-
-// 주소의 '+'는 공백으로 읽히거나 중간에 공백으로 바뀌어 온다. 띄어쓰기는 _로 쓰므로
-// '_ 10%'처럼 _ 뒤(또는 맨 앞)에 온 공백+숫자는 원래 '+'였던 것으로 되돌린다.
-const readQuery = req => {
-  const i = String(req.url || '').indexOf('?');
-  const q = i < 0 ? (req.query || {}) : Object.fromEntries(new URLSearchParams(req.url.slice(i + 1).replace(/\+/g, '%2B')));
-  return Object.fromEntries(Object.entries(q).map(([k, v]) => [k, String(v).replace(/(^|_) (?=\d)/g, '$1+')]));
-};
 
 module.exports = (req, res) => {
   res.setHeader('Content-Type', 'image/svg+xml; charset=utf-8');
   res.setHeader('Cache-Control', 'public, max-age=86400, s-maxage=31536000, immutable');
-  res.status(200).send(render(readQuery(req)));
+  res.status(200).send(render(req.query || {}));
 };
 module.exports.render = render;
-module.exports.parts = { DEFS, FRAME, STAGES };
+module.exports.parts = { DEFS, FRAME, ORN, STAGES };
